@@ -193,6 +193,42 @@ class MigrationTest {
     }
 
     @Test
+    fun migrate19To20_addsTheDateChangesTableAndKeepsEveryRow() {
+        helper.createDatabase(TEST_DB, 15).apply {
+            insertV15Data()
+            close()
+        }
+        helper.runMigrationsAndValidate(TEST_DB, 16, true, MIGRATION_15_16).close()
+        helper.runMigrationsAndValidate(TEST_DB, 17, true, MIGRATION_16_17).close()
+        helper.runMigrationsAndValidate(TEST_DB, 18, true, MIGRATION_17_18).close()
+        helper.runMigrationsAndValidate(TEST_DB, 19, true, MIGRATION_18_19).close()
+
+        // Also validates the new table and its indices against schemas/20.json.
+        val db = helper.runMigrationsAndValidate(TEST_DB, 20, true, MIGRATION_19_20)
+
+        fun count(table: String) = db.query("SELECT COUNT(*) FROM $table").use {
+            it.moveToFirst()
+            it.getInt(0)
+        }
+        assertEquals(2, count("exercises"))
+        assertEquals(1, count("routines"))
+        assertEquals(1, count("workout_sessions"))
+        assertEquals(2, count("workout_sets"))
+        assertEquals(1, count("body_weight_entries"))
+        assertEquals(1, count("calendar_entries"))
+        assertEquals(0, count("calendar_date_changes"))
+
+        db.execSQL("PRAGMA foreign_keys = ON")
+        db.execSQL("INSERT INTO calendar_date_changes (epochDay, routineId, kind) VALUES (20000, 1, 'REMOVED')")
+        val twice = runCatching { db.execSQL("INSERT INTO calendar_date_changes (epochDay, routineId, kind) VALUES (20000, 1, 'ADDED')") }
+        assertTrue("one change per date and routine", twice.isFailure)
+        // Deleting the routine takes its date changes with it.
+        db.execSQL("DELETE FROM routines WHERE id = 1")
+        assertEquals(0, count("calendar_date_changes"))
+        db.close()
+    }
+
+    @Test
     fun englishInstructions_matchEachRowEvenWhenNamesRepeat() = runTest {
         val database = Room.inMemoryDatabaseBuilder(context, HeavyDutyDatabase::class.java).build()
         try {

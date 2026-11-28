@@ -111,25 +111,25 @@ esas fechas cambian; el plan semanal no; Inicio y el recordatorio usan el plan d
 
 ### Tests for User Story 3
 
-- [ ] T021 [P] [US3] Prueba de migración 19→20 (crea `calendar_date_changes`, no toca datos existentes) en core/core-data/src/androidTest/java/com/example/heavyduty/core/data/database/MigrationTest.kt
-- [ ] T022 [P] [US3] Pruebas de las reglas de escritura idempotentes, del cascade al borrar una rutina y de que editar el plan semanal conserva los cambios de las fechas (FR-006c), con base en memoria, en core/core-data/src/androidTest/java/com/example/heavyduty/core/data/database/CalendarDateChangesTest.kt
-- [ ] T023 [P] [US3] Prueba del recordatorio: una rutina quitada solo hoy no avisa y una agregada hoy sí, en core/core-domain/…t/core/domain/model/TrainingReminderTest.kt
+- [X] T021 [P] [US3] Prueba de migración 19→20 (crea `calendar_date_changes`, no toca datos existentes) en core/core-data/src/androidTest/java/com/example/heavyduty/core/data/database/MigrationTest.kt
+- [X] T022 [P] [US3] Pruebas de las reglas de escritura idempotentes, del cascade al borrar una rutina y de que editar el plan semanal conserva los cambios de las fechas (FR-006c), con base en memoria, en core/core-data/src/androidTest/java/com/example/heavyduty/core/data/database/CalendarDateChangesTest.kt
+- [X] T023 [P] [US3] Prueba del recordatorio: una rutina quitada solo hoy no avisa y una agregada hoy sí, en core/core-domain/…t/core/domain/model/TrainingReminderTest.kt
 
 ### Implementation for User Story 3
 
-- [ ] T024 [US3] Crear `CalendarDateChangeEntity` con FK `ON DELETE CASCADE` e índice único según data-model.md (DatePlanChange.id, DatePlanChange.epochDay, DatePlanChange.routineId, DatePlanChange.kind) en core/core-data/…/core/data/database/entity/CalendarDateChangeEntity.kt y su mapeo en core/core-data/…/core/data/database/mapper/CalendarMappers.kt
-- [ ] T025 [US3] Registrar la entidad, subir a versión 20 y añadir `MIGRATION_19_20` (solo CREATE TABLE e índices) a `ALL_MIGRATIONS` en core/core-data/…/core/data/database/HeavyDutyDatabase.kt y core/core-data/…/core/data/database/Migrations.kt; generar core/core-data/schemas/com.example.heavyduty.core.data.database.HeavyDutyDatabase/20.json
-- [ ] T026 [US3] Consultas por rango y escrituras en una transacción con las reglas de data-model.md (Reglas de escritura) en core/core-data/…/core/data/database/dao/CalendarDao.kt
-- [ ] T027 [US3] Añadir `getDateChanges`, `addRoutineOnDate`, `removeRoutineOnDate`, `resetDate` al contrato y a la implementación en core/core-domain/…/core/domain/repository/CalendarRepository.kt y core/core-data/…/core/data/repository/CalendarRepositoryImpl.kt; el fake en core/core-testing/src/main/java/com/example/heavyduty/core/testing/FakeRepositories.kt con las mismas reglas
-- [ ] T028 [US3] Pasar los cambios por fecha a `planDays` en Inicio (semana y mes, incluido el conteo `plannedDaysThisWeek` de DashboardViewModel.kt) y en Calendario, en GetWeeklyScheduleOverviewUseCase.kt, GetMonthScheduleOverviewUseCase.kt y GetMonthPlanUseCase.kt
-- [ ] T029 [US3] El recordatorio usa el plan efectivo de hoy: core/core-domain/…/core/domain/model/ReminderSettings.kt (`pendingRoutinesOn`) y app/src/main/java/com/example/heavyduty/reminder/TrainingReminderReceiver.kt
-- [ ] T030 [US3] Edición de la fecha en Calendario/Mes: "Quitar solo este día", "Agregar rutina a este día" (selector actual), etiqueta "Solo este día", "Volver al plan semanal", snackbar con Deshacer; eventos en CalendarUiState.kt/CalendarViewModel.kt y UI en feature/feature-calendar/…/feature/calendar/presentation/CalendarScreen.kt
-- [ ] T031 [P] [US3] Prueba Robolectric de la edición de una fecha en feature/feature-calendar/…t/feature/calendar/presentation/CalendarMonthEditTest.kt
+- [X] T024 [US3] Crear `CalendarDateChangeEntity` con FK `ON DELETE CASCADE` e índice único según data-model.md (DatePlanChange.id, DatePlanChange.epochDay, DatePlanChange.routineId, DatePlanChange.kind) en core/core-data/…/core/data/database/entity/CalendarDateChangeEntity.kt y su mapeo en core/core-data/…/core/data/database/mapper/CalendarMappers.kt
+- [X] T025 [US3] Registrar la entidad, subir a versión 20 y añadir `MIGRATION_19_20` (solo CREATE TABLE e índices) a `ALL_MIGRATIONS` en core/core-data/…/core/data/database/HeavyDutyDatabase.kt y core/core-data/…/core/data/database/Migrations.kt; generar core/core-data/schemas/com.example.heavyduty.core.data.database.HeavyDutyDatabase/20.json
+- [X] T026 [US3] Consultas por rango y escrituras en una transacción con las reglas de data-model.md (Reglas de escritura) en core/core-data/…/core/data/database/dao/CalendarDao.kt
+- [X] T027 [US3] Añadir `getDateChanges`, `addRoutineOnDate`, `removeRoutineOnDate`, `resetDate` al contrato y a la implementación en core/core-domain/…/core/domain/repository/CalendarRepository.kt y core/core-data/…/core/data/repository/CalendarRepositoryImpl.kt; el fake en core/core-testing/src/main/java/com/example/heavyduty/core/testing/FakeRepositories.kt con las mismas reglas
+- [X] T028 [US3] Pasar los cambios por fecha a `planDays` en Inicio (semana y mes, incluido el conteo `plannedDaysThisWeek` de DashboardViewModel.kt) y en Calendario, en GetWeeklyScheduleOverviewUseCase.kt, GetMonthScheduleOverviewUseCase.kt y GetMonthPlanUseCase.kt
+- [X] T029 [US3] El recordatorio usa el plan efectivo de hoy: core/core-domain/…/core/domain/model/ReminderSettings.kt (`pendingRoutinesOn`) y app/src/main/java/com/example/heavyduty/reminder/TrainingReminderReceiver.kt
+- [X] T030 [US3] Edición de la fecha en Calendario/Mes: "Quitar solo este día", "Agregar rutina a este día" (selector actual), etiqueta "Solo este día", "Volver al plan semanal", snackbar con Deshacer; eventos en CalendarUiState.kt/CalendarViewModel.kt y UI en feature/feature-calendar/…/feature/calendar/presentation/CalendarScreen.kt
+- [X] T031 [P] [US3] Prueba Robolectric de la edición de una fecha en feature/feature-calendar/…t/feature/calendar/presentation/CalendarMonthEditTest.kt
 
 ### Respaldo (FR-006d)
 
-- [ ] T032 [US3] Añadir `weeklyPlan` y `dateChanges` (opcionales) al DTO, su validación y export/import aditivo según contracts/backup-format.md y data-model.md (Respaldo.weeklyPlan.dayOfWeek, Respaldo.dateChanges.date, Respaldo.dateChanges.kind) en core/core-data/…/core/data/repository/BackupDtos.kt, BackupConversions.kt y BackupRepositoryImpl.kt; actualizar el KDoc de core/core-domain/…/core/domain/repository/BackupRepository.kt
-- [ ] T033 [P] [US3] Ida y vuelta del respaldo con plan semanal y cambios por fecha, sin duplicar al importar dos veces, en core/core-data/src/androidTest/java/com/example/heavyduty/core/data/repository/BackupRoundTripTest.kt
+- [X] T032 [US3] Añadir `weeklyPlan` y `dateChanges` (opcionales) al DTO, su validación y export/import aditivo según contracts/backup-format.md y data-model.md (Respaldo.weeklyPlan.dayOfWeek, Respaldo.dateChanges.date, Respaldo.dateChanges.kind) en core/core-data/…/core/data/repository/BackupDtos.kt, BackupConversions.kt y BackupRepositoryImpl.kt; actualizar el KDoc de core/core-domain/…/core/domain/repository/BackupRepository.kt
+- [X] T033 [P] [US3] Ida y vuelta del respaldo con plan semanal y cambios por fecha, sin duplicar al importar dos veces, en core/core-data/src/androidTest/java/com/example/heavyduty/core/data/repository/BackupRoundTripTest.kt
 
 **Checkpoint**: los cambios por fecha se ven y se respetan en todo el app
 

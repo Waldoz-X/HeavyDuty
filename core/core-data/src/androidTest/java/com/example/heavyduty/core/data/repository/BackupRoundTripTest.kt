@@ -5,12 +5,14 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import com.example.heavyduty.core.data.database.HeavyDutyDatabase
 import com.example.heavyduty.core.data.database.entity.BodyWeightEntity
+import com.example.heavyduty.core.data.database.entity.CalendarEntryEntity
 import com.example.heavyduty.core.data.database.entity.ExerciseEntity
 import com.example.heavyduty.core.data.database.entity.RoutineEntity
 import com.example.heavyduty.core.data.database.entity.RoutineExerciseEntity
 import com.example.heavyduty.core.data.database.entity.WorkoutSessionEntity
 import com.example.heavyduty.core.data.database.entity.WorkoutSetEntity
 import com.example.heavyduty.core.domain.model.Clock
+import java.time.LocalDate
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -46,7 +48,7 @@ class BackupRoundTripTest {
     }
 
     private fun HeavyDutyDatabase.backups() =
-        BackupRepositoryImpl(this, exerciseDao(), routineDao(), workoutDao(), bodyWeightDao(), Clock.System)
+        BackupRepositoryImpl(this, exerciseDao(), routineDao(), workoutDao(), bodyWeightDao(), calendarDao(), Clock.System)
 
     @Test
     fun exportThenImport_restoresEverythingOnAnotherInstall() = runTest {
@@ -238,6 +240,41 @@ class BackupRoundTripTest {
             listOf(second.customExercisesImported, second.routinesImported, second.sessionsImported, second.bodyWeightEntriesImported)
         )
         assertEquals(3, second.alreadyPresent) // the routine, the workout and the weigh-in
+    }
+
+    @Test
+    fun theWeeklyPlanAndItsDateChangesTravelAndNeverDuplicate() = runTest {
+        val legs = source.routineDao().insertRoutine(RoutineEntity(name = "Pierna", createdAt = 100, updatedAt = 100))
+        val upper = source.routineDao().insertRoutine(RoutineEntity(name = "Torso", createdAt = 200, updatedAt = 200))
+        val calendar = source.calendarDao()
+        calendar.insertEntry(CalendarEntryEntity(routineId = legs, dayOfWeek = 1))
+        calendar.insertEntry(CalendarEntryEntity(routineId = upper, dayOfWeek = 3))
+        val monday = LocalDate.of(2026, 12, 7)
+        calendar.removeRoutineOnDate(monday.toEpochDay(), 1, legs) // legs off that Monday only
+        calendar.addRoutineOnDate(monday.plusDays(5).toEpochDay(), 6, upper) // upper on that Saturday only
+        val backup = source.backups().exportSnapshot()
+
+        val first = target.backups().importSnapshot(backup)
+
+        val idByName = target.routineDao().getAllRoutines().first().associate { it.routine.name to it.routine.id }
+        assertEquals(
+            setOf(1 to idByName.getValue("Pierna"), 3 to idByName.getValue("Torso")),
+            target.calendarDao().getAllEntries().first().map { it.dayOfWeek to it.routineId }.toSet()
+        )
+        assertEquals(
+            setOf(
+                Triple(monday.toEpochDay(), idByName.getValue("Pierna"), "REMOVED"),
+                Triple(monday.plusDays(5).toEpochDay(), idByName.getValue("Torso"), "ADDED")
+            ),
+            target.calendarDao().getAllDateChanges().map { Triple(it.epochDay, it.routineId, it.kind) }.toSet()
+        )
+        assertEquals(4, first.calendarEntriesImported)
+
+        val second = target.backups().importSnapshot(backup)
+
+        assertEquals(0, second.calendarEntriesImported)
+        assertEquals(2, target.calendarDao().getAllEntries().first().size)
+        assertEquals(2, target.calendarDao().getAllDateChanges().size)
     }
 
     @Test

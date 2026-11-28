@@ -28,18 +28,25 @@ class GetWeeklyScheduleOverviewUseCase @Inject constructor(
     private val trainingHistoryRepository: TrainingHistoryRepository,
     private val clock: Clock
 ) {
-    operator fun invoke(weekOffset: Int = 0): Flow<List<DayPlanUi>> = combine(
-        calendarRepository.getWeekSchedule(),
-        routineRepository.getAllRoutines(),
-        trainingHistoryRepository.getAllSessions()
-    ) { schedule, routines, sessions ->
-        // Read on every update, so the plan rolls over at midnight.
-        val todayDate = Instant.ofEpochMilli(clock.nowMillis()).atZone(ZoneId.systemDefault()).toLocalDate()
-        val monday = todayDate.with(DayOfWeek.MONDAY).plusWeeks(weekOffset.toLong())
-        val dates = (0 until DAYS_PER_WEEK).map { monday.plusDays(it.toLong()) }
-        planDays(dates, todayDate, schedule, changes = emptyList(), routines = routines, sessions = sessions)
-            .map { it.toUi(dayLetter(it.date.dayOfWeek)) }
+    operator fun invoke(weekOffset: Int = 0): Flow<List<DayPlanUi>> {
+        // Changes are read a week either side, so the week can roll over at midnight on its own.
+        val shownMonday = today().with(DayOfWeek.MONDAY).plusWeeks(weekOffset.toLong())
+        return combine(
+            calendarRepository.getWeekSchedule(),
+            calendarRepository.getDateChanges(shownMonday.minusWeeks(1), shownMonday.plusWeeks(2)),
+            routineRepository.getAllRoutines(),
+            trainingHistoryRepository.getAllSessions()
+        ) { schedule, changes, routines, sessions ->
+            // Read on every update, so the plan rolls over at midnight.
+            val todayDate = today()
+            val monday = todayDate.with(DayOfWeek.MONDAY).plusWeeks(weekOffset.toLong())
+            val dates = (0 until DAYS_PER_WEEK).map { monday.plusDays(it.toLong()) }
+            planDays(dates, todayDate, schedule, changes = changes, routines = routines, sessions = sessions)
+                .map { it.toUi(dayLetter(it.date.dayOfWeek)) }
+        }
     }
+
+    private fun today() = Instant.ofEpochMilli(clock.nowMillis()).atZone(ZoneId.systemDefault()).toLocalDate()
 
     /** Two-letter weekday in the device language ("Lu", "Ma"… / "Mo", "Tu"…). */
     private fun dayLetter(dayOfWeek: DayOfWeek): String {

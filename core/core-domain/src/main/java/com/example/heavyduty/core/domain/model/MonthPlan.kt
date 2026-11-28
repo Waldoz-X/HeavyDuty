@@ -37,14 +37,15 @@ fun observeMonthPlan(
     val until = dates.last().plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli() - 1
     return combine(
         calendarRepository.getWeekSchedule(),
+        calendarRepository.getDateChanges(dates.first(), dates.last()),
         routineRepository.getAllRoutines(),
         trainingHistoryRepository.getSessionsByDateRange(from, until)
-    ) { schedule, routines, sessions ->
+    ) { schedule, changes, routines, sessions ->
         val today = Instant.ofEpochMilli(clock.nowMillis()).atZone(zone).toLocalDate()
         MonthPlan(
             month = month,
             today = today,
-            days = planDays(dates, today, schedule, changes = emptyList(), routines = routines, sessions = sessions, zone = zone)
+            days = planDays(dates, today, schedule, changes = changes, routines = routines, sessions = sessions, zone = zone)
                 .associateBy { it.date },
             workoutsByDate = sessions
                 .filter { it.status == WorkoutStatus.COMPLETED }

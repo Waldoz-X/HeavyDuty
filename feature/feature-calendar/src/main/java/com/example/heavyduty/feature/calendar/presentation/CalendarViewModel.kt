@@ -106,6 +106,8 @@ class CalendarViewModel @Inject constructor(
                 it.copy(selectedDate = event.date.takeIf { date -> date != it.selectedDate }, isPickingRoutine = false)
             }
 
+            is CalendarUiEvent.DatePlanEvent -> changeDatePlan(event)
+
             is CalendarUiEvent.OnRemoveEntry -> {
                 viewModelScope.launch {
                     try {
@@ -129,6 +131,37 @@ class CalendarViewModel @Inject constructor(
                 .collect { schedule ->
                     _uiState.update { it.copy(weekSchedule = schedule, isLoading = false) }
                 }
+        }
+    }
+
+    private fun changeDatePlan(event: CalendarUiEvent.DatePlanEvent) = when (event) {
+        is CalendarUiEvent.OnAddToDate -> changeDate(R.string.calendar_assign_error) {
+            calendarRepository.addRoutineOnDate(event.date, event.routineId)
+            _uiState.update { it.copy(isPickingRoutine = false) }
+        }
+
+        is CalendarUiEvent.OnRemoveFromDate -> changeDate(R.string.calendar_remove_error) {
+            calendarRepository.removeRoutineOnDate(event.date, event.routineId)
+            _uiEffect.send(CalendarUiEffect.RemovedFromDate(event.date, event.routineId))
+        }
+
+        is CalendarUiEvent.OnUndoRemoveFromDate -> changeDate(R.string.calendar_assign_error) {
+            calendarRepository.addRoutineOnDate(event.date, event.routineId)
+        }
+
+        is CalendarUiEvent.OnResetDate -> changeDate(R.string.calendar_remove_error) { calendarRepository.resetDate(event.date) }
+    }
+
+    /** Runs a change to one date's plan; a failure shows [errorMessage] and changes nothing. */
+    private fun changeDate(errorMessage: Int, change: suspend () -> Unit) {
+        viewModelScope.launch {
+            try {
+                change()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                _uiEffect.send(CalendarUiEffect.ShowMessage(errorMessage))
+            }
         }
     }
 

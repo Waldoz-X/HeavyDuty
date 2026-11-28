@@ -20,8 +20,10 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -56,6 +58,7 @@ import com.example.heavyduty.core.ui.components.HdViewModeToggle
 import com.example.heavyduty.core.ui.nameResId
 import java.time.DayOfWeek
 import java.time.format.TextStyle
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
 /** Weekday name in the app's language; [day] is 1 = Monday … 7 = Sunday. */
@@ -69,17 +72,13 @@ private fun dayName(day: Int, style: TextStyle = TextStyle.SHORT): String =
 fun CalendarScreen(onRoutineClick: (Long) -> Unit, modifier: Modifier = Modifier, viewModel: CalendarViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
-    val resources = LocalResources.current
 
-    val currentOnRoutineClick by rememberUpdatedState(onRoutineClick)
-    LaunchedEffect(Unit) {
-        viewModel.uiEffect.collect { effect ->
-            when (effect) {
-                is CalendarUiEffect.NavigateToRoutine -> currentOnRoutineClick(effect.routineId)
-                is CalendarUiEffect.ShowMessage -> launch { snackbarHostState.showSnackbar(resources.getString(effect.messageResId)) }
-            }
-        }
-    }
+    CollectCalendarEffects(
+        effects = viewModel.uiEffect,
+        snackbarHostState = snackbarHostState,
+        onRoutineClick = onRoutineClick,
+        onEvent = viewModel::onEvent
+    )
 
     Box(modifier = modifier.fillMaxSize()) {
         Column(
@@ -110,7 +109,13 @@ fun CalendarScreen(onRoutineClick: (Long) -> Unit, modifier: Modifier = Modifier
                 uiState.loadFailed -> HdErrorState()
 
                 uiState.viewMode == CalendarViewMode.MONTH && month != null -> {
-                    CalendarMonthView(month = month, selectedDate = uiState.selectedDate, onEvent = viewModel::onEvent)
+                    CalendarMonthView(
+                        month = month,
+                        selectedDate = uiState.selectedDate,
+                        routines = uiState.routines,
+                        isPickingRoutine = uiState.isPickingRoutine,
+                        onEvent = viewModel::onEvent
+                    )
                 }
 
                 else -> {
@@ -128,6 +133,40 @@ fun CalendarScreen(onRoutineClick: (Long) -> Unit, modifier: Modifier = Modifier
             }
         }
         SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter).padding(16.dp))
+    }
+}
+
+/** Messages, the undo of a date change, and opening a routine — each once. */
+@Composable
+private fun CollectCalendarEffects(
+    effects: Flow<CalendarUiEffect>,
+    snackbarHostState: SnackbarHostState,
+    onRoutineClick: (Long) -> Unit,
+    onEvent: (CalendarUiEvent) -> Unit
+) {
+    val resources = LocalResources.current
+    val currentOnRoutineClick by rememberUpdatedState(onRoutineClick)
+    val currentOnEvent by rememberUpdatedState(onEvent)
+    LaunchedEffect(effects) {
+        effects.collect { effect ->
+            when (effect) {
+                is CalendarUiEffect.NavigateToRoutine -> currentOnRoutineClick(effect.routineId)
+
+                is CalendarUiEffect.ShowMessage -> launch { snackbarHostState.showSnackbar(resources.getString(effect.messageResId)) }
+
+                is CalendarUiEffect.RemovedFromDate -> launch {
+                    snackbarHostState.currentSnackbarData?.dismiss()
+                    val result = snackbarHostState.showSnackbar(
+                        message = resources.getString(R.string.calendar_removed_for_date),
+                        actionLabel = resources.getString(R.string.calendar_undo),
+                        duration = SnackbarDuration.Long
+                    )
+                    if (result == SnackbarResult.ActionPerformed) {
+                        currentOnEvent(CalendarUiEvent.OnUndoRemoveFromDate(effect.date, effect.routineId))
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -338,7 +377,7 @@ private fun CalendarEntryItem(routineName: String, onClick: () -> Unit, onRemove
 }
 
 @Composable
-private fun RoutinePicker(routines: List<Routine>, onRoutinePick: (Routine) -> Unit, modifier: Modifier = Modifier) {
+internal fun RoutinePicker(routines: List<Routine>, onRoutinePick: (Routine) -> Unit, modifier: Modifier = Modifier) {
     HdCard(modifier = modifier.fillMaxWidth()) {
         Text(
             text = stringResource(R.string.calendar_pick_routine),

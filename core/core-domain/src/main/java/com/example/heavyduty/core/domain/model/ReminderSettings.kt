@@ -27,7 +27,9 @@ fun pendingRoutinesOn(
     schedule: Map<Int, List<CalendarEntry>>,
     routines: List<Routine>,
     sessions: List<WorkoutSession>,
-    zone: ZoneId = ZoneId.systemDefault()
+    zone: ZoneId = ZoneId.systemDefault(),
+    /** That date's own changes to the weekly plan: a routine taken off today isn't reminded of. */
+    changes: List<DatePlanChange> = emptyList()
 ): List<Routine> {
     val dayStart = date.atStartOfDay(zone).toInstant().toEpochMilli()
     val dayEnd = date.plusDays(1).atStartOfDay(zone).toInstant().toEpochMilli()
@@ -36,9 +38,7 @@ fun pendingRoutinesOn(
         .mapNotNull { it.routineId }
         .toSet()
     val routineById = routines.associateBy { it.id }
-    return schedule[date.dayOfWeek.value].orEmpty()
-        .filter { it.isActive }
-        .mapNotNull { routineById[it.routineId] }
+    return effectiveRoutineIds(date, schedule, changes)
+        .mapNotNull { routineById[it] }
         .filter { it.id !in trainedToday }
-        .distinctBy { it.id }
 }

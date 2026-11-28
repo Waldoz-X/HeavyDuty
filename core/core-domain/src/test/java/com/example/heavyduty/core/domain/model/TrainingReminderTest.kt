@@ -62,4 +62,26 @@ class TrainingReminderTest {
 
         assertEquals(listOf("Torso"), pendingRoutinesOn(saturday, schedule, listOf(upper), emptyList(), zone).map { it.name })
     }
+
+    @Test
+    fun `a routine taken off today isn't reminded of, one added to today is`() {
+        val sunday = saturday.plusDays(1)
+        val offToday = listOf(DatePlanChange(saturday, 1, DatePlanChangeKind.REMOVED))
+        val addedSunday = listOf(DatePlanChange(sunday, 1, DatePlanChangeKind.ADDED))
+
+        assertEquals(
+            listOf("Torso"),
+            pendingRoutinesOn(saturday, schedule, listOf(legs, upper), emptyList(), zone, offToday).map {
+                it.name
+            }
+        )
+        assertEquals(
+            listOf("Pierna"),
+            pendingRoutinesOn(sunday, schedule, listOf(legs, upper), emptyList(), zone, addedSunday).map {
+                it.name
+            }
+        )
+        // A change of another date changes nothing today.
+        assertEquals(2, pendingRoutinesOn(saturday, schedule, listOf(legs, upper), emptyList(), zone, addedSunday).size)
+    }
 }

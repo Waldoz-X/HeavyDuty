@@ -3,6 +3,7 @@ package com.example.heavyduty.core.data.repository
 import androidx.room.withTransaction
 import com.example.heavyduty.core.data.database.HeavyDutyDatabase
 import com.example.heavyduty.core.data.database.dao.BodyWeightDao
+import com.example.heavyduty.core.data.database.dao.CalendarDao
 import com.example.heavyduty.core.data.database.dao.ExerciseDao
 import com.example.heavyduty.core.data.database.dao.RoutineDao
 import com.example.heavyduty.core.data.database.dao.WorkoutDao
@@ -23,8 +24,11 @@ class BackupRepositoryImpl @Inject constructor(
     private val routineDao: RoutineDao,
     private val workoutDao: WorkoutDao,
     private val bodyWeightDao: BodyWeightDao,
+    private val calendarDao: CalendarDao,
     private val clock: Clock
 ) : BackupRepository {
+
+    private val calendarBackup = CalendarBackup(calendarDao, routineDao)
 
     private val gson = Gson()
 
@@ -35,11 +39,14 @@ class BackupRepositoryImpl @Inject constructor(
         val exerciseNameById = exercises.associate { it.id to it.nameEn.ifBlank { it.name } }
 
         val setsBySessionId = workoutDao.getAllLoggedSets().first().groupBy { it.sessionId }
+        val (weeklyPlan, dateChanges) = calendarBackup.export()
         val snapshot = BackupSnapshotDto(
             customExercises = exercises.filter { it.isCustom }.map { it.toDto() },
             routines = routineDao.getAllRoutines().first().map { it.toDto() },
             sessions = workoutDao.getAllSessions().first().map { it.toDto(setsBySessionId[it.id].orEmpty(), exerciseNameById) },
-            bodyWeightEntries = bodyWeightDao.getAllEntries().first().map { BodyWeightDto(it.weightKg, it.loggedAt) }
+            bodyWeightEntries = bodyWeightDao.getAllEntries().first().map { BodyWeightDto(it.weightKg, it.loggedAt) },
+            weeklyPlan = weeklyPlan,
+            dateChanges = dateChanges
         )
         return gson.toJson(snapshot)
     }
@@ -72,9 +79,13 @@ class BackupRepositoryImpl @Inject constructor(
         val tally = ImportTally()
         val customExercisesImported = importCustomExercises(snapshot.customExercises.orEmpty())
         val exerciseIdByName = exerciseIdsByName()
+        val routinesImported = importRoutines(snapshot.routines.orEmpty(), exerciseIdByName, tally)
+        // After the routines: the plan refers to them.
+        val calendarImported = calendarBackup.import(snapshot.weeklyPlan.orEmpty(), snapshot.dateChanges.orEmpty(), tally)
         return BackupImportResult(
             customExercisesImported = customExercisesImported,
-            routinesImported = importRoutines(snapshot.routines.orEmpty(), exerciseIdByName, tally),
+            routinesImported = routinesImported,
+            calendarEntriesImported = calendarImported,
             sessionsImported = importSessions(snapshot.sessions.orEmpty(), exerciseIdByName, tally),
             bodyWeightEntriesImported = importBodyWeight(snapshot.bodyWeightEntries.orEmpty(), tally),
             skippedReferences = tally.skipped,
@@ -83,7 +94,7 @@ class BackupRepositoryImpl @Inject constructor(
     }
 
     /** What the import left alone: references to unknown exercises, and rows already here. */
-    private class ImportTally {
+    internal class ImportTally {
         var skipped = 0
         var alreadyPresent = 0
     }

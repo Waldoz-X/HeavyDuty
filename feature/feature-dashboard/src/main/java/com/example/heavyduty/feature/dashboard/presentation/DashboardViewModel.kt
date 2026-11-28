@@ -6,7 +6,6 @@ import com.example.heavyduty.core.common.flow.whileSubscribed
 import com.example.heavyduty.core.domain.model.CalendarViewMode
 import com.example.heavyduty.core.domain.model.Clock
 import com.example.heavyduty.core.domain.repository.BodyWeightRepository
-import com.example.heavyduty.core.domain.repository.CalendarRepository
 import com.example.heavyduty.core.domain.repository.UserPreferencesRepository
 import com.example.heavyduty.feature.dashboard.domain.model.currentWeekRanges
 import com.example.heavyduty.feature.dashboard.domain.usecase.GetBodyWeightSummaryUseCase
@@ -40,7 +39,6 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class DashboardViewModel @Inject constructor(
     private val bodyWeightRepository: BodyWeightRepository,
-    private val calendarRepository: CalendarRepository,
     private val getWeeklySummary: GetWeeklySummaryUseCase,
     private val getWeeklyMuscleVolume: GetWeeklyMuscleVolumeUseCase,
     private val getWeeklyScheduleOverview: GetWeeklyScheduleOverviewUseCase,
@@ -135,11 +133,12 @@ class DashboardViewModel @Inject constructor(
         launch {
             weekOffset
                 .flatMapLatest { offset -> getWeeklyScheduleOverview(offset) }
-                .combine(calendarRepository.getWeekSchedule()) { plan, schedule ->
+                // This week's plan, date changes included: a day taken off isn't counted as planned.
+                .combine(getWeeklyScheduleOverview(0)) { plan, thisWeek ->
                     _uiState.update {
                         it.copy(
                             weekPlan = plan,
-                            plannedDaysThisWeek = schedule.count { entry -> entry.value.isNotEmpty() }
+                            plannedDaysThisWeek = thisWeek.count { day -> day.routines.isNotEmpty() }
                         )
                     }
                 }

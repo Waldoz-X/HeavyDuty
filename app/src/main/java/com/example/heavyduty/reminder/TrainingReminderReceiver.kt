@@ -54,7 +54,8 @@ class TrainingReminderReceiver : BroadcastReceiver() {
                         date = today,
                         schedule = calendarRepository.getWeekSchedule().first(),
                         routines = routineRepository.getAllRoutines().first(),
-                        sessions = trainingHistoryRepository.getAllSessions().first()
+                        sessions = trainingHistoryRepository.getAllSessions().first(),
+                        changes = calendarRepository.getDateChanges(today, today).first()
                     )
                     if (due.isNotEmpty()) notifications.show(due)
                 }

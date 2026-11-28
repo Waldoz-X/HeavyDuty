@@ -60,7 +60,6 @@ class DashboardCalendarViewTest {
         every { stats.getLatestCompletedSession() } returns flowOf(null)
         val vm = DashboardViewModel(
             bodyWeightRepository = FakeBodyWeightRepository(),
-            calendarRepository = calendar,
             getWeeklySummary = GetWeeklySummaryUseCase(history),
             getWeeklyMuscleVolume = GetWeeklyMuscleVolumeUseCase(history, FakeExerciseRepository()),
             getWeeklyScheduleOverview = GetWeeklyScheduleOverviewUseCase(calendar, routines, history, clock),

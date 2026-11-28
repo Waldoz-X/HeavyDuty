@@ -1,10 +1,12 @@
 package com.example.heavyduty.core.data.repository
 
+import com.example.heavyduty.core.domain.model.DatePlanChangeKind
 import com.example.heavyduty.core.domain.model.ExerciseType
 import com.example.heavyduty.core.domain.model.MuscleGroup
 import com.example.heavyduty.core.domain.model.ProgressionPolicy
 import com.example.heavyduty.core.domain.model.WorkoutStatus
 import com.example.heavyduty.core.domain.model.WorkoutType
+import java.time.LocalDate
 
 internal const val BACKUP_FORMAT_VERSION = 1
 internal const val STATUS_IN_PROGRESS = "IN_PROGRESS"
@@ -23,8 +25,18 @@ internal data class BackupSnapshotDto(
     val customExercises: List<ExerciseDto>? = emptyList(),
     val routines: List<RoutineDto>? = emptyList(),
     val sessions: List<SessionDto>? = emptyList(),
-    val bodyWeightEntries: List<BodyWeightDto>? = emptyList()
+    val bodyWeightEntries: List<BodyWeightDto>? = emptyList(),
+    /** The weekly plan. Absent in backups from before 0.2: nothing to restore then. */
+    val weeklyPlan: List<WeeklyPlanDto>? = emptyList(),
+    /** The weekly plan's exceptions on single dates (spec 001). */
+    val dateChanges: List<DateChangeDto>? = emptyList()
 )
+
+/** A routine planned on a weekday (Monday = 1 … Sunday = 7); the routine is matched by name and creation time. */
+internal data class WeeklyPlanDto(val dayOfWeek: Int?, val routineName: String?, val routineCreatedAt: Long?)
+
+/** A routine added to or taken off one date ("YYYY-MM-DD"), matched like [WeeklyPlanDto]. */
+internal data class DateChangeDto(val date: String?, val routineName: String?, val routineCreatedAt: Long?, val kind: String?)
 
 /** Exercises are cross-referenced by [name], not row id, so a snapshot is portable across installs. */
 internal data class ExerciseDto(
@@ -110,6 +122,8 @@ internal fun BackupSnapshotDto.validate() {
     if ((version ?: 0) > BACKUP_FORMAT_VERSION) invalid("hecho con una versión más nueva de la app")
     customExercises.orEmpty().forEach { it.validate() }
     routines.orEmpty().forEach { it.validate() }
+    weeklyPlan.orEmpty().forEach { it.validate() }
+    dateChanges.orEmpty().forEach { it.validate() }
     sessions.orEmpty().forEach { it.validate() }
     bodyWeightEntries.orEmpty().forEach { it.validate() }
 }
@@ -140,3 +154,16 @@ private fun BodyWeightDto.validate() {
     val validWeight = weightKg?.takeIf { kg -> kg.isFinite() && kg > 0f }
     if (validWeight == null || loggedAt == null) invalid("peso corporal inválido")
 }
+
+private fun WeeklyPlanDto.validate() {
+    if (routineName == null) invalid("plan semanal sin rutina")
+    if (dayOfWeek == null || dayOfWeek !in 1..DAYS_PER_WEEK) invalid("día de la semana inválido: $dayOfWeek")
+}
+
+private fun DateChangeDto.validate() {
+    if (routineName == null) invalid("cambio de fecha sin rutina")
+    if (date == null || runCatching { LocalDate.parse(date) }.isFailure) invalid("fecha inválida: $date")
+    kind.requireIn<DatePlanChangeKind>("tipo de cambio de fecha")
+}
+
+private const val DAYS_PER_WEEK = 7

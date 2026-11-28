@@ -32,9 +32,27 @@ sealed interface CalendarUiEvent {
     data class OnViewModeChange(val mode: CalendarViewMode) : CalendarUiEvent
     data class OnMonthChange(val month: YearMonth) : CalendarUiEvent
     data class OnDateSelect(val date: LocalDate) : CalendarUiEvent
+
+    /** A change to one date's plan only; the weekly plan stays as it is. */
+    sealed interface DatePlanEvent : CalendarUiEvent
+
+    /** Plans [routineId] on [date] only. */
+    data class OnAddToDate(val date: LocalDate, val routineId: Long) : DatePlanEvent
+
+    /** Takes [routineId] off [date] only. */
+    data class OnRemoveFromDate(val date: LocalDate, val routineId: Long) : DatePlanEvent
+
+    /** Undo for [OnRemoveFromDate]: the date gets the routine back. */
+    data class OnUndoRemoveFromDate(val date: LocalDate, val routineId: Long) : DatePlanEvent
+
+    /** [date] follows the weekly plan again. */
+    data class OnResetDate(val date: LocalDate) : DatePlanEvent
 }
 
 sealed interface CalendarUiEffect {
     data class NavigateToRoutine(val routineId: Long) : CalendarUiEffect
     data class ShowMessage(@param:StringRes val messageResId: Int) : CalendarUiEffect
+
+    /** A routine was taken off a date: offer to undo it. */
+    data class RemovedFromDate(val date: LocalDate, val routineId: Long) : CalendarUiEffect
 }

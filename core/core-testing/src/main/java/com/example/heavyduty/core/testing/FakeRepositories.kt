@@ -3,6 +3,8 @@ package com.example.heavyduty.core.testing
 import com.example.heavyduty.core.domain.model.BodyWeightEntry
 import com.example.heavyduty.core.domain.model.CalendarEntry
 import com.example.heavyduty.core.domain.model.CalendarViewMode
+import com.example.heavyduty.core.domain.model.DatePlanChange
+import com.example.heavyduty.core.domain.model.DatePlanChangeKind
 import com.example.heavyduty.core.domain.model.Exercise
 import com.example.heavyduty.core.domain.model.ExerciseType
 import com.example.heavyduty.core.domain.model.MuscleGroup
@@ -22,6 +24,7 @@ import com.example.heavyduty.core.domain.repository.TrainingHistoryRepository
 import com.example.heavyduty.core.domain.repository.TrainingStatsFromHistory
 import com.example.heavyduty.core.domain.repository.UserPreferencesRepository
 import com.example.heavyduty.core.domain.repository.WorkoutRepository
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -177,7 +180,6 @@ class FakeCalendarRepository(entries: List<CalendarEntry> = emptyList()) : Calen
     private val active get() = entries.map { list -> list.filter { it.isActive }.sortedBy { it.dayOfWeek } }
 
     override fun getAllEntries(): Flow<List<CalendarEntry>> = active
-    override fun getEntriesByDay(dayOfWeek: Int) = active.map { list -> list.filter { it.dayOfWeek == dayOfWeek } }
     override fun getWeekSchedule() = active.map { list -> list.groupBy { it.dayOfWeek } }
     override suspend fun hasRoutineOnDay(routineId: Long, dayOfWeek: Int) =
         entries.value.any { it.isActive && it.routineId == routineId && it.dayOfWeek == dayOfWeek }
@@ -186,9 +188,31 @@ class FakeCalendarRepository(entries: List<CalendarEntry> = emptyList()) : Calen
         entries.update { list -> list.filter { it.id != id } + entry.copy(id = id) }
         return id
     }
-    override suspend fun updateEntry(entry: CalendarEntry) = entries.update { list -> list.map { if (it.id == entry.id) entry else it } }
     override suspend fun deleteEntry(entry: CalendarEntry) = entries.update { list -> list.filter { it.id != entry.id } }
-    override suspend fun deleteEntriesByRoutineId(routineId: Long) = entries.update { list -> list.filter { it.routineId != routineId } }
+
+    /** Date changes, with the same rules as CalendarDao (one per date and routine, never stacking up). */
+    val dateChanges = MutableStateFlow<List<DatePlanChange>>(emptyList())
+
+    override fun getDateChanges(from: LocalDate, to: LocalDate) =
+        dateChanges.map { list -> list.filter { !it.date.isBefore(from) && !it.date.isAfter(to) } }
+
+    override suspend fun addRoutineOnDate(date: LocalDate, routineId: Long) {
+        val weekly = hasRoutineOnDay(routineId, date.dayOfWeek.value)
+        dateChanges.update { list ->
+            val others = list.filterNot { it.date == date && it.routineId == routineId }
+            if (weekly) others else others + DatePlanChange(date, routineId, DatePlanChangeKind.ADDED)
+        }
+    }
+
+    override suspend fun removeRoutineOnDate(date: LocalDate, routineId: Long) {
+        val weekly = hasRoutineOnDay(routineId, date.dayOfWeek.value)
+        dateChanges.update { list ->
+            val others = list.filterNot { it.date == date && it.routineId == routineId }
+            if (weekly) others + DatePlanChange(date, routineId, DatePlanChangeKind.REMOVED) else others
+        }
+    }
+
+    override suspend fun resetDate(date: LocalDate) = dateChanges.update { list -> list.filterNot { it.date == date } }
 }
 
 class FakeBodyWeightRepository(entries: List<BodyWeightEntry> = emptyList()) : BodyWeightRepository {

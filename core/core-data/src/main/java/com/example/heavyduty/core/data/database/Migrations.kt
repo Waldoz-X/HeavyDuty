@@ -61,4 +61,23 @@ val MIGRATION_18_19 = object : Migration(18, 19) {
     }
 }
 
-val ALL_MIGRATIONS = arrayOf(MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19)
+/**
+ * 19 → 20: date changes to the weekly plan (spec 001). Only creates the new table; nothing that
+ * exists is touched.
+ */
+val MIGRATION_19_20 = object : Migration(19, 20) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `calendar_date_changes` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "`epochDay` INTEGER NOT NULL, `routineId` INTEGER NOT NULL, `kind` TEXT NOT NULL, " +
+                "FOREIGN KEY(`routineId`) REFERENCES `routines`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )"
+        )
+        db.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS `index_calendar_date_changes_epochDay_routineId` " +
+                "ON `calendar_date_changes` (`epochDay`, `routineId`)"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_calendar_date_changes_routineId` ON `calendar_date_changes` (`routineId`)")
+    }
+}
+
+val ALL_MIGRATIONS = arrayOf(MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20)

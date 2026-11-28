@@ -31,7 +31,8 @@ class BackupImportRobustnessTest {
     @Before
     fun setUp() = runTest {
         db = Room.inMemoryDatabaseBuilder(context, HeavyDutyDatabase::class.java).build()
-        backups = BackupRepositoryImpl(db, db.exerciseDao(), db.routineDao(), db.workoutDao(), db.bodyWeightDao(), Clock.System)
+        backups =
+            BackupRepositoryImpl(db, db.exerciseDao(), db.routineDao(), db.workoutDao(), db.bodyWeightDao(), db.calendarDao(), Clock.System)
         // What the user already has; a refused import must leave exactly this.
         db.exerciseDao().insertExercise(
             ExerciseEntity(

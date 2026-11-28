@@ -4,7 +4,9 @@ import com.example.heavyduty.core.data.database.dao.CalendarDao
 import com.example.heavyduty.core.data.database.mapper.toDomain
 import com.example.heavyduty.core.data.database.mapper.toEntity
 import com.example.heavyduty.core.domain.model.CalendarEntry
+import com.example.heavyduty.core.domain.model.DatePlanChange
 import com.example.heavyduty.core.domain.repository.CalendarRepository
+import java.time.LocalDate
 import javax.inject.Inject
 import javax.inject.Singleton
 import kotlinx.coroutines.flow.Flow
@@ -15,9 +17,6 @@ class CalendarRepositoryImpl @Inject constructor(private val calendarDao: Calend
 
     override fun getAllEntries(): Flow<List<CalendarEntry>> = calendarDao.getAllEntries().map { list -> list.map { it.toDomain() } }
 
-    override fun getEntriesByDay(dayOfWeek: Int): Flow<List<CalendarEntry>> =
-        calendarDao.getEntriesByDay(dayOfWeek).map { list -> list.map { it.toDomain() } }
-
     override fun getWeekSchedule(): Flow<Map<Int, List<CalendarEntry>>> = calendarDao.getAllEntries().map { list ->
         list.map { it.toDomain() }.groupBy { it.dayOfWeek }
     }
@@ -26,9 +25,16 @@ class CalendarRepositoryImpl @Inject constructor(private val calendarDao: Calend
 
     override suspend fun insertEntry(entry: CalendarEntry): Long = calendarDao.insertEntry(entry.toEntity())
 
-    override suspend fun updateEntry(entry: CalendarEntry) = calendarDao.updateEntry(entry.toEntity())
-
     override suspend fun deleteEntry(entry: CalendarEntry) = calendarDao.deleteEntry(entry.toEntity())
 
-    override suspend fun deleteEntriesByRoutineId(routineId: Long) = calendarDao.deleteEntriesByRoutineId(routineId)
+    override fun getDateChanges(from: LocalDate, to: LocalDate): Flow<List<DatePlanChange>> =
+        calendarDao.getDateChanges(from.toEpochDay(), to.toEpochDay()).map { list -> list.mapNotNull { it.toDomain() } }
+
+    override suspend fun addRoutineOnDate(date: LocalDate, routineId: Long) =
+        calendarDao.addRoutineOnDate(date.toEpochDay(), date.dayOfWeek.value, routineId)
+
+    override suspend fun removeRoutineOnDate(date: LocalDate, routineId: Long) =
+        calendarDao.removeRoutineOnDate(date.toEpochDay(), date.dayOfWeek.value, routineId)
+
+    override suspend fun resetDate(date: LocalDate) = calendarDao.deleteDateChanges(date.toEpochDay())
 }
