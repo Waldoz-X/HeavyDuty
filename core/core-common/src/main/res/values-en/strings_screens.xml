@@ -1,5 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Month / week view (spec 001) -->
+    <string name="calendar_view_week">Week</string>
+    <string name="calendar_view_month">Month</string>
+    <string name="calendar_go_today">Today</string>
+    <string name="calendar_previous_month">Previous month</string>
+    <string name="calendar_next_month">Next month</string>
+    <string name="calendar_add_to_date">Add a routine to this day</string>
+    <string name="calendar_date_only">This day only</string>
+    <string name="calendar_remove_for_date">Remove for this day only</string>
+    <string name="calendar_back_to_weekly">Back to the weekly plan</string>
+    <string name="calendar_date_changed">Changed for this day only</string>
+    <string name="calendar_day_workouts">Workouts this day</string>
+    <string name="calendar_day_planned">Planned</string>
+    <string name="calendar_day_nothing">No routines or workouts</string>
+    <string name="calendar_removed_for_date">Removed from this day</string>
+    <string name="calendar_undo">Undo</string>
+    <string name="calendar_status_completed">trained</string>
+    <string name="calendar_status_missed">not trained</string>
+    <string name="calendar_status_today_pending">pending today</string>
+    <string name="calendar_status_upcoming">planned</string>
+    <string name="calendar_status_rest">rest</string>
+    <string name="a11y_calendar_day">%1$s, %2$s</string>
+    <plurals name="a11y_calendar_day_routines">
+        <item quantity="one">%1$d routine</item>
+        <item quantity="other">%1$d routines</item>
+    </plurals>
     <string name="calendar_title">Calendar</string>
     <string name="calendar_loading">Loading schedule…</string>
     <string name="calendar_schedule_for">%1$s schedule</string>

@@ -1,7 +1,11 @@
 package com.example.heavyduty.feature.dashboard.presentation
 
+import com.example.heavyduty.core.domain.model.CalendarViewMode
 import com.example.heavyduty.feature.dashboard.domain.model.BodyWeightSummaryUi
 import com.example.heavyduty.feature.dashboard.domain.model.DayPlanUi
+import com.example.heavyduty.feature.dashboard.domain.model.MonthOverview
+import java.time.LocalDate
+import java.time.YearMonth
 
 /**
  * Immutable UI state for the dashboard screen.
@@ -20,6 +24,12 @@ data class DashboardUiState(
     val weeklyMuscleVolume: Map<com.example.heavyduty.core.domain.model.MuscleGroup, Float> = emptyMap(),
     val weekPlan: List<DayPlanUi> = emptyList(),
     val weekOffset: Int = 0,
+    /** Week strip or whole month, as last chosen (see UserPreferencesRepository.dashboardCalendarView). */
+    val calendarView: CalendarViewMode = CalendarViewMode.WEEK,
+    /** The month shown in month view; null in week view. */
+    val month: MonthOverview? = null,
+    /** The date whose detail is open, in month view. */
+    val selectedDate: LocalDate? = null,
     val plannedDaysThisWeek: Int = 0,
     val streakDays: Int = 0,
     val bodyWeightSummary: BodyWeightSummaryUi = BodyWeightSummaryUi(),
@@ -39,6 +49,10 @@ sealed interface DashboardUiEvent {
     object OnOpenLogWeight : DashboardUiEvent
     object OnDismissLogWeight : DashboardUiEvent
     data class OnLogWeight(val weightKg: Float) : DashboardUiEvent
+    data class OnCalendarViewChange(val mode: CalendarViewMode) : DashboardUiEvent
+    data class OnMonthChange(val month: YearMonth) : DashboardUiEvent
+    data class OnDaySelect(val date: LocalDate) : DashboardUiEvent
+    object OnDayDismiss : DashboardUiEvent
 }
 
 /**

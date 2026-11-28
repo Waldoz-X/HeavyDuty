@@ -19,7 +19,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.FitnessCenter
@@ -30,7 +29,6 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
@@ -48,7 +46,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -79,8 +76,6 @@ import com.example.heavyduty.core.ui.formatWeightValue
 import com.example.heavyduty.core.ui.nameResId
 import com.example.heavyduty.core.ui.theme.overlay
 import com.example.heavyduty.core.ui.weightUnitLabel
-import com.example.heavyduty.feature.dashboard.domain.model.DayPlanUi
-import com.example.heavyduty.feature.dashboard.domain.model.DayStatus
 import com.example.heavyduty.feature.dashboard.domain.model.calendarDaysBetween
 
 @Composable
@@ -132,7 +127,7 @@ private fun DashboardContent(uiState: DashboardUiState, onEvent: (DashboardUiEve
 
         Spacer(modifier = Modifier.height(24.dp))
 
-        WeekStripCard(uiState = uiState, onEvent = onEvent, modifier = Modifier.fillMaxWidth())
+        HomeCalendarCard(uiState = uiState, onEvent = onEvent, modifier = Modifier.fillMaxWidth())
 
         Spacer(modifier = Modifier.height(16.dp))
 
@@ -383,91 +378,6 @@ private fun relativeDayLabel(timeMillis: Long): String = when (val days = calend
 }
 
 @Composable
-private fun WeekStripCard(uiState: DashboardUiState, onEvent: (DashboardUiEvent) -> Unit, modifier: Modifier = Modifier) {
-    HdCard(modifier = modifier) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            IconButton(onClick = { onEvent(DashboardUiEvent.OnWeekPrev) }) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowLeft,
-                    contentDescription = stringResource(R.string.dashboard_previous_week)
-                )
-            }
-            Text(
-                text = weekOffsetLabel(uiState.weekOffset),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            IconButton(onClick = { onEvent(DashboardUiEvent.OnWeekNext) }) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                    contentDescription = stringResource(R.string.dashboard_next_week)
-                )
-            }
-        }
-        Spacer(modifier = Modifier.height(4.dp))
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            uiState.weekPlan.forEach { day -> DayColumn(day = day) }
-        }
-    }
-}
-
-@Composable
-private fun weekOffsetLabel(offset: Int): String = when {
-    offset == 0 -> stringResource(R.string.dashboard_week_current)
-    offset == -1 -> stringResource(R.string.dashboard_week_last)
-    offset == 1 -> stringResource(R.string.dashboard_week_upcoming)
-    offset < 0 -> pluralStringResource(R.plurals.dashboard_weeks_ago, -offset, -offset)
-    else -> pluralStringResource(R.plurals.dashboard_weeks_ahead, offset, offset)
-}
-
-@Composable
-private fun DayColumn(day: DayPlanUi, modifier: Modifier = Modifier) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
-        Text(
-            text = day.dayLetter,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Box(
-            modifier = Modifier
-                .size(32.dp)
-                .clip(CircleShape)
-                .background(if (day.isToday) MaterialTheme.colorScheme.primary else Color.Transparent),
-            contentAlignment = Alignment.Center
-        ) {
-            Text(
-                text = day.dayNumber.toString(),
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    fontWeight = if (day.isToday) FontWeight.Bold else FontWeight.Normal
-                ),
-                color = if (day.isToday) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
-            )
-        }
-        Spacer(modifier = Modifier.height(4.dp))
-        val dotColor = when (day.status) {
-            DayStatus.COMPLETED -> MaterialTheme.colorScheme.primary
-            DayStatus.MISSED -> MaterialTheme.colorScheme.error
-            DayStatus.REST -> Color.Transparent
-            DayStatus.TODAY_PENDING, DayStatus.UPCOMING -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.4f)
-        }
-        Box(
-            modifier = Modifier
-                .size(6.dp)
-                .clip(CircleShape)
-                .background(dotColor)
-        )
-    }
-}
-
-@Composable
 private fun TodayCard(uiState: DashboardUiState, onEvent: (DashboardUiEvent) -> Unit, modifier: Modifier = Modifier) {
     val today = uiState.weekPlan.find { it.isToday } ?: return
     HdCard(modifier = modifier) {
@@ -505,7 +415,7 @@ private fun TodayCard(uiState: DashboardUiState, onEvent: (DashboardUiEvent) -> 
 }
 
 @Composable
-private fun DayIcon(modifier: Modifier = Modifier) {
+internal fun DayIcon(modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .size(40.dp)
@@ -519,7 +429,7 @@ private fun DayIcon(modifier: Modifier = Modifier) {
 
 /** A routine planned for today: start it, or a check once it's done. */
 @Composable
-private fun PlannedRoutineRow(name: String, isCompleted: Boolean, onStart: () -> Unit, modifier: Modifier = Modifier) {
+internal fun PlannedRoutineRow(name: String, isCompleted: Boolean, onStart: () -> Unit, modifier: Modifier = Modifier) {
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         DayIcon()
         Spacer(modifier = Modifier.width(12.dp))
@@ -579,6 +489,9 @@ private fun BodyWeightCard(uiState: DashboardUiState, onEvent: (DashboardUiEvent
         }
     }
 
+    uiState.selectedDate?.let { date ->
+        DayDetailSheet(date = date, uiState = uiState, onEvent = onEvent)
+    }
     if (uiState.showLogWeightSheet) {
         LogWeightBottomSheet(
             onDismiss = { onEvent(DashboardUiEvent.OnDismissLogWeight) },

@@ -10,6 +10,7 @@ import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.heavyduty.core.domain.model.CalendarViewMode
 import com.example.heavyduty.core.domain.model.DEFAULT_REMINDER_HOUR
 import com.example.heavyduty.core.domain.model.ReminderSettings
 import com.example.heavyduty.core.domain.model.ThemeMode
@@ -40,6 +41,8 @@ class UserPreferencesRepositoryImpl @Inject constructor(@ApplicationContext priv
         val REMINDER_ENABLED = booleanPreferencesKey("training_reminder_enabled")
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val DASHBOARD_CALENDAR_VIEW = stringPreferencesKey("dashboard_calendar_view")
+        val CALENDAR_SCREEN_VIEW = stringPreferencesKey("calendar_screen_view")
         val REMINDER_MINUTE_OF_DAY = intPreferencesKey("training_reminder_minute_of_day")
     }
 
@@ -127,6 +130,23 @@ class UserPreferencesRepositoryImpl @Inject constructor(@ApplicationContext priv
     override suspend fun setThemeMode(mode: ThemeMode) {
         context.userPreferencesDataStore.edit { prefs -> prefs[Keys.THEME_MODE] = mode.name }
     }
+
+    override val dashboardCalendarView: Flow<CalendarViewMode> = safeData.viewMode(Keys.DASHBOARD_CALENDAR_VIEW)
+
+    override suspend fun setDashboardCalendarView(mode: CalendarViewMode) {
+        context.userPreferencesDataStore.edit { prefs -> prefs[Keys.DASHBOARD_CALENDAR_VIEW] = mode.name }
+    }
+
+    override val calendarScreenView: Flow<CalendarViewMode> = safeData.viewMode(Keys.CALENDAR_SCREEN_VIEW)
+
+    override suspend fun setCalendarScreenView(mode: CalendarViewMode) {
+        context.userPreferencesDataStore.edit { prefs -> prefs[Keys.CALENDAR_SCREEN_VIEW] = mode.name }
+    }
 }
 
 private const val MINUTES_PER_HOUR = 60
+
+/** A stored calendar view mode; week when unset or unreadable. */
+private fun Flow<Preferences>.viewMode(key: Preferences.Key<String>): Flow<CalendarViewMode> = map { prefs ->
+    prefs[key]?.let { runCatching { CalendarViewMode.valueOf(it) }.getOrNull() } ?: CalendarViewMode.WEEK
+}

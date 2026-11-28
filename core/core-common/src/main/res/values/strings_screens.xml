@@ -2,6 +2,33 @@
 <!-- Spanish plurals keep "many": Android 14+ uses it for millions (1 000 000 de series), while
      Android Studio's older plural table doesn't know it yet and flags it as unused. -->
 <resources xmlns:tools="http://schemas.android.com/tools" tools:locale="es" tools:ignore="UnusedQuantity">
+    <!-- Month / week view (spec 001) -->
+    <string name="calendar_view_week">Semana</string>
+    <string name="calendar_view_month">Mes</string>
+    <string name="calendar_go_today">Hoy</string>
+    <string name="calendar_previous_month">Mes anterior</string>
+    <string name="calendar_next_month">Mes siguiente</string>
+    <string name="calendar_add_to_date">Agregar rutina a este día</string>
+    <string name="calendar_date_only">Solo este día</string>
+    <string name="calendar_remove_for_date">Quitar solo este día</string>
+    <string name="calendar_back_to_weekly">Volver al plan semanal</string>
+    <string name="calendar_date_changed">Cambiado solo este día</string>
+    <string name="calendar_day_workouts">Entrenamientos de este día</string>
+    <string name="calendar_day_planned">Planeado</string>
+    <string name="calendar_day_nothing">Sin rutinas ni entrenamientos</string>
+    <string name="calendar_removed_for_date">Quitada de este día</string>
+    <string name="calendar_undo">Deshacer</string>
+    <string name="calendar_status_completed">entrenado</string>
+    <string name="calendar_status_missed">no entrenado</string>
+    <string name="calendar_status_today_pending">pendiente hoy</string>
+    <string name="calendar_status_upcoming">planeado</string>
+    <string name="calendar_status_rest">descanso</string>
+    <string name="a11y_calendar_day">%1$s, %2$s</string>
+    <plurals name="a11y_calendar_day_routines">
+        <item quantity="one">%1$d rutina</item>
+        <item quantity="other">%1$d rutinas</item>
+        <item quantity="many">%1$d rutinas</item>
+    </plurals>
     <string name="calendar_title">Calendario</string>
     <string name="calendar_loading">Cargando horario…</string>
     <string name="calendar_schedule_for">Horario del %1$s</string>

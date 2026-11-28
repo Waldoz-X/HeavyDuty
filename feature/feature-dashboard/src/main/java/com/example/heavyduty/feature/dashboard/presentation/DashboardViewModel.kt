@@ -3,6 +3,7 @@ package com.example.heavyduty.feature.dashboard.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.heavyduty.core.common.flow.whileSubscribed
+import com.example.heavyduty.core.domain.model.CalendarViewMode
 import com.example.heavyduty.core.domain.model.Clock
 import com.example.heavyduty.core.domain.repository.BodyWeightRepository
 import com.example.heavyduty.core.domain.repository.CalendarRepository
@@ -10,11 +11,15 @@ import com.example.heavyduty.core.domain.repository.UserPreferencesRepository
 import com.example.heavyduty.feature.dashboard.domain.model.currentWeekRanges
 import com.example.heavyduty.feature.dashboard.domain.usecase.GetBodyWeightSummaryUseCase
 import com.example.heavyduty.feature.dashboard.domain.usecase.GetCurrentStreakUseCase
+import com.example.heavyduty.feature.dashboard.domain.usecase.GetMonthScheduleOverviewUseCase
 import com.example.heavyduty.feature.dashboard.domain.usecase.GetRecentWorkoutUseCase
 import com.example.heavyduty.feature.dashboard.domain.usecase.GetWeeklyMuscleVolumeUseCase
 import com.example.heavyduty.feature.dashboard.domain.usecase.GetWeeklyScheduleOverviewUseCase
 import com.example.heavyduty.feature.dashboard.domain.usecase.GetWeeklySummaryUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Instant
+import java.time.YearMonth
+import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -25,6 +30,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -37,6 +44,7 @@ class DashboardViewModel @Inject constructor(
     private val getWeeklySummary: GetWeeklySummaryUseCase,
     private val getWeeklyMuscleVolume: GetWeeklyMuscleVolumeUseCase,
     private val getWeeklyScheduleOverview: GetWeeklyScheduleOverviewUseCase,
+    private val getMonthScheduleOverview: GetMonthScheduleOverviewUseCase,
     private val getRecentWorkout: GetRecentWorkoutUseCase,
     private val getBodyWeightSummary: GetBodyWeightSummaryUseCase,
     private val getCurrentStreak: GetCurrentStreakUseCase,
@@ -50,6 +58,7 @@ class DashboardViewModel @Inject constructor(
     val uiState: StateFlow<DashboardUiState> = _uiState.whileSubscribed(viewModelScope) {
         loadDashboardData()
         loadWeekPlan()
+        loadMonth()
         launch { userPreferences.displayName.collect { name -> _uiState.update { it.copy(displayName = name) } } }
     }
 
@@ -59,6 +68,9 @@ class DashboardViewModel @Inject constructor(
     val uiEffect: Flow<DashboardUiEffect> = _uiEffect.receiveAsFlow()
 
     private val weekOffset = MutableStateFlow(0)
+
+    /** The month the month view shows; starts at the current one. */
+    private val displayedMonth = MutableStateFlow(YearMonth.from(Instant.ofEpochMilli(clock.nowMillis()).atZone(ZoneId.systemDefault())))
 
     fun onEvent(event: DashboardUiEvent) {
         when (event) {
@@ -93,6 +105,17 @@ class DashboardViewModel @Inject constructor(
             }
 
             is DashboardUiEvent.OnLogWeight -> saveWeight(event.weightKg)
+
+            is DashboardUiEvent.OnCalendarViewChange -> viewModelScope.launch { userPreferences.setDashboardCalendarView(event.mode) }
+
+            is DashboardUiEvent.OnMonthChange -> {
+                displayedMonth.value = event.month
+                _uiState.update { it.copy(selectedDate = null) }
+            }
+
+            is DashboardUiEvent.OnDaySelect -> _uiState.update { it.copy(selectedDate = event.date) }
+
+            DashboardUiEvent.OnDayDismiss -> _uiState.update { it.copy(selectedDate = null) }
         }
     }
 
@@ -124,6 +147,19 @@ class DashboardViewModel @Inject constructor(
                     _uiState.update { it.copy(loadFailed = true) }
                 }
                 .collect { }
+        }
+    }
+
+    /** The chosen view, and — only in month view — the month shown, read again whenever either changes. */
+    private fun CoroutineScope.loadMonth() {
+        launch {
+            userPreferences.dashboardCalendarView
+                .combine(displayedMonth) { view, month -> view to month }
+                .flatMapLatest { (view, month) ->
+                    if (view == CalendarViewMode.MONTH) getMonthScheduleOverview(month).map { view to it } else flowOf(view to null)
+                }
+                .catch { _uiState.update { it.copy(loadFailed = true) } }
+                .collect { (view, month) -> _uiState.update { it.copy(calendarView = view, month = month) } }
         }
     }
 

@@ -21,13 +21,18 @@ android {
     buildFeatures {
         compose = true
     }
+
+    testOptions {
+        // Robolectric needs the merged resources (strings, theme) to render composables.
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 dependencies {
-    // Compose BOM
     // FileProvider, for sharing images
     implementation(libs.androidx.core.ktx)
 
+    // Compose BOM
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)
@@ -49,6 +54,13 @@ dependencies {
 
     // Testing
     testImplementation(libs.junit)
+
+    // Compose UI tests on the JVM (Robolectric): no device needed, run with the unit tests.
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.junit)
+    debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
 
 kotlin {

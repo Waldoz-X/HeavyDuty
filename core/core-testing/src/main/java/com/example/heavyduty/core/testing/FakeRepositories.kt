@@ -2,6 +2,7 @@ package com.example.heavyduty.core.testing
 
 import com.example.heavyduty.core.domain.model.BodyWeightEntry
 import com.example.heavyduty.core.domain.model.CalendarEntry
+import com.example.heavyduty.core.domain.model.CalendarViewMode
 import com.example.heavyduty.core.domain.model.Exercise
 import com.example.heavyduty.core.domain.model.ExerciseType
 import com.example.heavyduty.core.domain.model.MuscleGroup
@@ -244,6 +245,17 @@ class FakeUserPreferencesRepository(goalWeightKg: Float? = null) : UserPreferenc
     override suspend fun setOnboardingCompleted() {
         onboardingCompleted.value = true
     }
+    override val dashboardCalendarView = MutableStateFlow(CalendarViewMode.WEEK)
+    override val calendarScreenView = MutableStateFlow(CalendarViewMode.WEEK)
+
+    override suspend fun setDashboardCalendarView(mode: CalendarViewMode) {
+        dashboardCalendarView.value = mode
+    }
+
+    override suspend fun setCalendarScreenView(mode: CalendarViewMode) {
+        calendarScreenView.value = mode
+    }
+
     override suspend fun setThemeMode(mode: ThemeMode) {
         themeMode.value = mode
     }

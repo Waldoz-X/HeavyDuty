@@ -1,6 +1,7 @@
 package com.example.heavyduty.feature.dashboard.domain.usecase
 
 import com.example.heavyduty.core.domain.model.CalendarEntry
+import com.example.heavyduty.core.domain.model.DayStatus
 import com.example.heavyduty.core.domain.model.Routine
 import com.example.heavyduty.core.domain.model.WorkoutSession
 import com.example.heavyduty.core.domain.model.WorkoutStatus
@@ -8,7 +9,6 @@ import com.example.heavyduty.core.testing.FakeCalendarRepository
 import com.example.heavyduty.core.testing.FakeClock
 import com.example.heavyduty.core.testing.FakeRoutineRepository
 import com.example.heavyduty.core.testing.FakeTrainingHistoryRepository
-import com.example.heavyduty.feature.dashboard.domain.model.DayStatus
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId

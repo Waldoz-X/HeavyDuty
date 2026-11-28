@@ -1,5 +1,6 @@
 package com.example.heavyduty.core.domain.repository
 
+import com.example.heavyduty.core.domain.model.CalendarViewMode
 import com.example.heavyduty.core.domain.model.ReminderSettings
 import com.example.heavyduty.core.domain.model.ThemeMode
 import com.example.heavyduty.core.domain.model.WeightUnit
@@ -46,4 +47,12 @@ interface UserPreferencesRepository {
     /** Dark, light or the phone's theme; dark by default. */
     val themeMode: Flow<ThemeMode>
     suspend fun setThemeMode(mode: ThemeMode)
+
+    /** Week or month for the home screen's calendar; each calendar keeps its own. Week by default. */
+    val dashboardCalendarView: Flow<CalendarViewMode>
+    suspend fun setDashboardCalendarView(mode: CalendarViewMode)
+
+    /** Week or month for the Calendar screen. Week by default. */
+    val calendarScreenView: Flow<CalendarViewMode>
+    suspend fun setCalendarScreenView(mode: CalendarViewMode)
 }

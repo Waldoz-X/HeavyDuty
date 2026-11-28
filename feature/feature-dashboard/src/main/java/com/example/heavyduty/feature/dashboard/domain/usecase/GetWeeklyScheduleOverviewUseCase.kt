@@ -1,13 +1,12 @@
 package com.example.heavyduty.feature.dashboard.domain.usecase
 
 import com.example.heavyduty.core.domain.model.Clock
-import com.example.heavyduty.core.domain.model.WorkoutStatus
+import com.example.heavyduty.core.domain.model.planDays
 import com.example.heavyduty.core.domain.repository.CalendarRepository
 import com.example.heavyduty.core.domain.repository.RoutineRepository
 import com.example.heavyduty.core.domain.repository.TrainingHistoryRepository
 import com.example.heavyduty.feature.dashboard.domain.model.DayPlanUi
-import com.example.heavyduty.feature.dashboard.domain.model.DayStatus
-import com.example.heavyduty.feature.dashboard.domain.model.PlannedRoutineUi
+import com.example.heavyduty.feature.dashboard.domain.model.toUi
 import java.time.DayOfWeek
 import java.time.Instant
 import java.time.ZoneId
@@ -34,53 +33,12 @@ class GetWeeklyScheduleOverviewUseCase @Inject constructor(
         routineRepository.getAllRoutines(),
         trainingHistoryRepository.getAllSessions()
     ) { schedule, routines, sessions ->
-        val routineById = routines.associateBy { it.id }
         // Read on every update, so the plan rolls over at midnight.
         val todayDate = Instant.ofEpochMilli(clock.nowMillis()).atZone(ZoneId.systemDefault()).toLocalDate()
         val monday = todayDate.with(DayOfWeek.MONDAY).plusWeeks(weekOffset.toLong())
-
-        (1..DAYS_PER_WEEK).map { day ->
-            val date = monday.plusDays((day - 1).toLong())
-
-            val dayStartMillis = date.atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-            val dayEndMillis = date.plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
-            val completedSessionsToday = sessions.filter {
-                it.status == WorkoutStatus.COMPLETED && it.startTime in dayStartMillis until dayEndMillis
-            }
-
-            val plannedRoutines = schedule[day].orEmpty().mapNotNull { entry ->
-                val routine = routineById[entry.routineId] ?: return@mapNotNull null
-                PlannedRoutineUi(
-                    routineId = routine.id,
-                    routineName = routine.name,
-                    isCompleted = completedSessionsToday.any { it.routineId == routine.id }
-                )
-            }
-
-            val status = when {
-                plannedRoutines.isEmpty() && completedSessionsToday.isEmpty() -> DayStatus.REST
-
-                plannedRoutines.isEmpty() -> DayStatus.COMPLETED
-
-                // trained anyway on a rest day
-                plannedRoutines.all { it.isCompleted } -> DayStatus.COMPLETED
-
-                date.isBefore(todayDate) -> DayStatus.MISSED
-
-                date.isEqual(todayDate) -> DayStatus.TODAY_PENDING
-
-                else -> DayStatus.UPCOMING
-            }
-
-            DayPlanUi(
-                date = date,
-                dayLetter = dayLetter(date.dayOfWeek),
-                dayNumber = date.dayOfMonth,
-                routines = plannedRoutines,
-                isToday = date.isEqual(todayDate),
-                status = status
-            )
-        }
+        val dates = (0 until DAYS_PER_WEEK).map { monday.plusDays(it.toLong()) }
+        planDays(dates, todayDate, schedule, changes = emptyList(), routines = routines, sessions = sessions)
+            .map { it.toUi(dayLetter(it.date.dayOfWeek)) }
     }
 
     /** Two-letter weekday in the device language ("Lu", "Ma"… / "Mo", "Tu"…). */
