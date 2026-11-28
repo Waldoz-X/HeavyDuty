@@ -57,7 +57,12 @@ class ProgressViewModel @Inject constructor(
                 getExerciseProgressUseCase(exerciseId),
                 getExercisePersonalRecordsUseCase(exerciseId),
                 exerciseRepository.getExerciseById(exerciseId)
-            ) { sets, records, exercise -> Triple(sets, records, exercise?.weightUnit ?: WeightUnit.KG) }
+            ) { sets, records, exercise ->
+                // In the unit the lifter last used (a routine can set lb for a machine while the
+                // exercise's own default stays kg): the numbers then read as they were logged.
+                val unit = sets.filter { it.weightUnit != null }.maxByOrNull { it.completedAt ?: 0L }?.weightUnit
+                Triple(sets, records, unit ?: exercise?.weightUnit ?: WeightUnit.KG)
+            }
                 .catch {
                     _uiState.update { it.copy(isLoading = false, loadFailed = true) }
                 }

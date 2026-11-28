@@ -1,9 +1,11 @@
 package com.example.heavyduty.feature.workout.presentation
 
 import com.example.heavyduty.core.domain.model.Effort
+import com.example.heavyduty.core.domain.model.Prescription
 import com.example.heavyduty.core.domain.model.RoutineExercise
 import com.example.heavyduty.core.domain.model.WeightUnit
 import com.example.heavyduty.core.domain.model.WorkoutSet
+import com.example.heavyduty.core.domain.model.toKgFrom
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -72,5 +74,41 @@ class SetEntryTest {
 
         assertNull(newRecordEstimate(WorkoutSet(weight = 140f, reps = 5, isWarmup = true), earlier))
         assertNull(newRecordEstimate(WorkoutSet(weight = 140f, reps = 5), emptyList()))
+    }
+
+    @Test
+    fun `repeating last time's 17·5 lb logs 17·5 lb, not a rounded 18`() {
+        val lastTime = WorkoutSet(setNumber = 1, weight = 17.5f.toKgFrom(WeightUnit.LB), reps = 10, weightUnit = WeightUnit.LB)
+        val inPounds = ActiveWorkoutUiState(
+            routineExercises = listOf(planned.copy(targetWeight = 0f, weightUnit = WeightUnit.LB)),
+            previousSets = mapOf(1 to lastTime)
+        )
+
+        assertEquals(17.5f, inPounds.currentSetHint.weightIn(WeightUnit.LB))
+        assertEquals(lastTime.weight, inPounds.setEntry()!!.weightKg)
+    }
+
+    @Test
+    fun `a hint from kilos shown in pounds logs what was shown`() {
+        val lastTime = WorkoutSet(setNumber = 1, weight = 12f, reps = 12, weightUnit = WeightUnit.KG)
+        val inPounds = ActiveWorkoutUiState(
+            routineExercises = listOf(planned.copy(targetWeight = 0f, weightUnit = WeightUnit.LB)),
+            previousSets = mapOf(1 to lastTime)
+        )
+
+        assertEquals(26.5f, inPounds.currentSetHint.weightIn(WeightUnit.LB)) // 26.46 lb
+        assertEquals(26.5f.toKgFrom(WeightUnit.LB), inPounds.setEntry()!!.weightKg!!, 0.0001f)
+    }
+
+    @Test
+    fun `a suggestion that keeps last time's load keeps it exactly`() {
+        val lastTime = WorkoutSet(setNumber = 1, weight = 22.5f.toKgFrom(WeightUnit.LB), reps = 8, weightUnit = WeightUnit.LB)
+        val inPounds = ActiveWorkoutUiState(
+            routineExercises = listOf(planned.copy(targetWeight = 0f, weightUnit = WeightUnit.LB)),
+            previousSets = mapOf(1 to lastTime),
+            suggestedPrescription = Prescription(sets = 3, reps = 10, weightKg = lastTime.weight)
+        )
+
+        assertEquals(lastTime.weight, inPounds.setEntry()!!.weightKg)
     }
 }

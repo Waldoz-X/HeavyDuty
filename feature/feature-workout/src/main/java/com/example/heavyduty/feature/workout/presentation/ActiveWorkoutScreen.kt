@@ -82,7 +82,7 @@ import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.heavyduty.core.common.R
-import com.example.heavyduty.core.common.extensions.formatDecimal
+import com.example.heavyduty.core.common.extensions.formatWeightNumber
 import com.example.heavyduty.core.domain.model.RoutineExercise
 import com.example.heavyduty.core.domain.model.displayName
 import com.example.heavyduty.core.domain.model.kgToRounded
@@ -268,7 +268,7 @@ private fun PersonalRecordCard(record: ActiveWorkoutUiEffect.PersonalRecord, onC
                     text = stringResource(
                         R.string.workout_pr_detail,
                         record.exerciseName,
-                        record.estimatedOneRepMaxKg.kgToRounded(record.unit).formatDecimal(),
+                        record.estimatedOneRepMaxKg.kgToRounded(record.unit).formatWeightNumber(),
                         record.unit.label
                     ),
                     style = MaterialTheme.typography.bodyMedium,

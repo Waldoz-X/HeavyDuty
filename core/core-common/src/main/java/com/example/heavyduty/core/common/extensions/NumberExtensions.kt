@@ -1,7 +1,9 @@
 package com.example.heavyduty.core.common.extensions
 
+import java.math.BigDecimal
 import java.util.Locale
 import kotlin.math.roundToInt
+import kotlin.math.roundToLong
 
 /**
  * A whole number when it has no fractional part, otherwise one decimal. Rounded first: a sum of
@@ -18,7 +20,14 @@ fun Float.formatDecimal(): String {
  */
 fun Float.formatOneDecimal(): String = String.format(Locale.US, "%.1f", this)
 
+/**
+ * A weight as the lifter would type it: up to two decimals, no trailing zeros, with a point
+ * ("17.5", "61.25", "60"). [formatDecimal] keeps one decimal and showed 61.25 kg as "61.3".
+ */
+fun Float.formatWeightNumber(): String = BigDecimal.valueOf((this * HUNDRED).roundToLong(), 2).stripTrailingZeros().toPlainString()
+
 /** Compact large-number formatting for stat displays, e.g. 12500f -> "12.5k". */
 fun Float.formatCompact(): String = if (this >= THOUSAND) "${(this / THOUSAND).formatDecimal()}k" else this.toInt().toString()
 
 private const val THOUSAND = 1000f
+private const val HUNDRED = 100f

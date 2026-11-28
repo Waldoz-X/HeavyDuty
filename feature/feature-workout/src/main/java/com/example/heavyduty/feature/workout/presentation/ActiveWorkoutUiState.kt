@@ -9,6 +9,8 @@ import com.example.heavyduty.core.domain.model.WeightUnit
 import com.example.heavyduty.core.domain.model.WorkoutSet
 import com.example.heavyduty.core.domain.model.displayUnit
 import com.example.heavyduty.core.domain.model.isUnusuallyHeavy
+import com.example.heavyduty.core.domain.model.kgShownIn
+import com.example.heavyduty.core.domain.model.toKgFrom
 import com.example.heavyduty.core.domain.repository.RestTimerState
 
 /**
@@ -88,13 +90,19 @@ data class ActiveWorkoutUiState(
             // done there's no suggestion, last time or planned weight, and the next row offered
             // 0 kg — one tap on ✓ logged an empty bar. Reps keep the plan as their target.
             val lastToday = setsFor(exercise.exerciseId).filter { !it.isWarmup }.maxByOrNull { it.completedAt ?: 0L }
+            // 0 kg means "no weight planned/used", not a load to repeat. Each source says the unit
+            // its weight was typed in; a suggestion that changes the load was computed, not typed.
+            val (weightKg, typedIn) = suggestion?.weightKg?.takeIf { it > 0f }?.let { kg ->
+                kg to previous?.takeIf { it.weight == kg }?.weightUnit
+            }
+                ?: previous?.weight?.takeIf { it > 0f }?.let { it to previous.weightUnit }
+                ?: exercise.targetWeight.takeIf { it > 0f }?.let { it to exercise.displayUnit }
+                ?: lastToday?.weight?.takeIf { it > 0f }?.let { it to lastToday.weightUnit }
+                ?: (null to null)
             return SetHint(
                 reps = suggestion?.reps ?: previous?.reps ?: exercise.targetReps.takeIf { it > 0 },
-                // 0 kg means "no weight planned/used", not a load to repeat.
-                weightKg = suggestion?.weightKg?.takeIf { it > 0f }
-                    ?: previous?.weight?.takeIf { it > 0f }
-                    ?: exercise.targetWeight.takeIf { it > 0f }
-                    ?: lastToday?.weight?.takeIf { it > 0f },
+                weightKg = weightKg,
+                weightTypedIn = typedIn,
                 durationSecs = suggestion?.durationSecs ?: previous?.durationSecs
                     ?: exercise.targetDurationSecs.takeIf { it > 0 }
                     ?: lastToday?.durationSecs
@@ -105,8 +113,25 @@ data class ActiveWorkoutUiState(
 /** The weight about to be logged and the best it's being compared with, both in kg, shown in [unit]. */
 data class UnusualWeight(val weightKg: Float, val bestKg: Float, val unit: WeightUnit)
 
-/** Reps/weight/time a set falls back to when its input is left empty. Weight is in kg. */
-data class SetHint(val reps: Int? = null, val weightKg: Float? = null, val durationSecs: Int? = null)
+/**
+ * Reps/weight/time a set falls back to when its input is left empty. Weight is in kg; [weightTypedIn]
+ * is the unit it was typed in, null when it was computed (a progression step).
+ */
+data class SetHint(
+    val reps: Int? = null,
+    val weightKg: Float? = null,
+    val durationSecs: Int? = null,
+    val weightTypedIn: WeightUnit? = null
+) {
+    /** The weight as the input shows it in [unit] — see kgShownIn. */
+    fun weightIn(unit: WeightUnit): Float? = weightKg?.kgShownIn(unit, weightTypedIn)
+
+    /**
+     * What logging the shown weight stores: the hinted kg itself when it's shown exactly as typed
+     * (repeating 17.5 lb stores 17.5 lb, not a rounded 18), else the shown value.
+     */
+    fun weightKgToLog(unit: WeightUnit): Float? = if (weightTypedIn == unit) weightKg else weightIn(unit)?.toKgFrom(unit)
+}
 
 /** Next set number for [exerciseId]: one past both the count and the highest number logged. */
 internal fun nextSetNumber(exerciseId: Long?, completedSets: List<WorkoutSet>): Int {

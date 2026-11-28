@@ -1,9 +1,8 @@
 package com.example.heavyduty.feature.workout.presentation
 
-import com.example.heavyduty.core.common.extensions.formatOneDecimal
+import com.example.heavyduty.core.common.extensions.formatWeightNumber
 import com.example.heavyduty.core.domain.model.WorkoutSet
 import com.example.heavyduty.core.domain.model.displayUnit
-import com.example.heavyduty.core.domain.model.kgToRounded
 import com.example.heavyduty.core.domain.model.nextPrescription
 import com.example.heavyduty.core.domain.model.other
 import com.example.heavyduty.core.domain.model.toProgressionConfig
@@ -78,7 +77,10 @@ internal class CurrentExerciseController(
         draft.update {
             it.copy(
                 repsInput = suggestion.reps?.toString() ?: it.repsInput,
-                weightInput = suggestion.weightKg?.takeIf { kg -> kg > 0f }?.kgToRounded(unit)?.let(::formatInput) ?: it.weightInput
+                // The hint carries the suggestion's weight, and whether it was typed in this unit.
+                weightInput = suggestion.weightKg?.takeIf { kg -> kg > 0f }
+                    ?.let { state.currentSetHint.weightIn(unit)?.formatWeightNumber() }
+                    ?: it.weightInput
             )
         }
     }
@@ -116,6 +118,3 @@ internal class CurrentExerciseController(
         }
     }
 }
-
-/** "62.5" stays "62.5", "60.0" becomes "60" — what a lifter would type. */
-private fun formatInput(value: Float): String = if (value % 1f == 0f) value.toInt().toString() else value.formatOneDecimal()

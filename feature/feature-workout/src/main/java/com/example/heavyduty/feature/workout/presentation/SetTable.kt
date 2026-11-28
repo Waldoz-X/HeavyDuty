@@ -73,13 +73,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.heavyduty.core.common.R
 import com.example.heavyduty.core.common.extensions.formatDecimal
+import com.example.heavyduty.core.common.extensions.formatWeightNumber
 import com.example.heavyduty.core.domain.model.Effort
 import com.example.heavyduty.core.domain.model.RoutineExercise
 import com.example.heavyduty.core.domain.model.WeightUnit
 import com.example.heavyduty.core.domain.model.WorkoutSet
 import com.example.heavyduty.core.domain.model.isBodyweight
-import com.example.heavyduty.core.domain.model.kgToRounded
 import com.example.heavyduty.core.domain.model.label
+import com.example.heavyduty.core.domain.model.weightIn
 import com.example.heavyduty.core.ui.components.HdCard
 import com.example.heavyduty.core.ui.components.HdChip
 import kotlinx.coroutines.delay
@@ -361,7 +362,7 @@ private fun LoggedSetRowContent(set: WorkoutSet, previous: WorkoutSet?, unit: We
         val setUnit = set.weightUnit ?: unit
         ValueCell(
             text =
-                set.weight?.kgToRounded(setUnit)?.let { "${it.formatDecimal()}${if (setUnit != unit) " ${setUnit.label}" else ""}" } ?: "—",
+                set.weightIn(setUnit)?.let { "${it.formatWeightNumber()}${if (setUnit != unit) " ${setUnit.label}" else ""}" } ?: "—",
             modifier = Modifier.width(ValueColumnWidth),
             bold = true
         )
@@ -412,7 +413,7 @@ private fun ActiveSetRow(
             CompactNumberInput(
                 value = uiState.weightInput,
                 onValueChange = { onEvent(ActiveWorkoutUiEvent.OnWeightChange(it)) },
-                placeholder = hint.weightKg?.kgToRounded(unit)?.formatDecimal() ?: "0",
+                placeholder = hint.weightIn(unit)?.formatWeightNumber() ?: "0",
                 keyboardType = KeyboardType.Decimal,
                 width = ValueColumnWidth
             )
@@ -604,10 +605,10 @@ internal fun SetOptions(
     }
     if (showPlateCalculator) {
         val unit = uiState.currentUnit
-        val initial = uiState.weightInput.toFloatOrNull() ?: uiState.currentSetHint.weightKg?.kgToRounded(unit)
+        val initial = uiState.weightInput.toFloatOrNull() ?: uiState.currentSetHint.weightIn(unit)
         PlateCalculatorDialog(
             unit = unit,
-            initialWeight = initial?.formatDecimal().orEmpty(),
+            initialWeight = initial?.formatWeightNumber().orEmpty(),
             onDismiss = { showPlateCalculator = false }
         )
     }
@@ -648,7 +649,7 @@ private fun UnitToggleHeader(label: String, onToggle: () -> Unit, modifier: Modi
 private fun WorkoutSet?.describe(unit: WeightUnit): String {
     if (this == null) return "—"
     val setUnit = weightUnit ?: unit
-    val weightPart = weight?.takeIf { it > 0f }?.kgToRounded(setUnit)?.formatDecimal()
+    val weightPart = weightIn(setUnit)?.takeIf { it > 0f }?.formatWeightNumber()
         ?.let { if (setUnit != unit) "$it ${setUnit.label}" else it }
     return when {
         durationSecs != null -> "$durationSecs s" + (weightPart?.let { " × $it" } ?: "")

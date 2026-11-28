@@ -63,10 +63,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.heavyduty.core.common.R
-import com.example.heavyduty.core.common.extensions.formatDecimal
+import com.example.heavyduty.core.common.extensions.formatWeightNumber
 import com.example.heavyduty.core.domain.model.WorkoutSet
-import com.example.heavyduty.core.domain.model.kgToRounded
 import com.example.heavyduty.core.domain.model.label
+import com.example.heavyduty.core.domain.model.weightIn
 import com.example.heavyduty.core.ui.LocalWeightUnit
 import com.example.heavyduty.core.ui.components.BodyGender
 import com.example.heavyduty.core.ui.components.HdBodyDiagram
@@ -410,7 +410,7 @@ private fun CardRow(name: String, detail: String, detailColor: Color) {
 @Composable
 private fun bestSetText(set: WorkoutSet): String? {
     val unit = set.weightUnit ?: LocalWeightUnit.current
-    val weight = set.weight?.takeIf { it > 0f }?.let { "${it.kgToRounded(unit).formatDecimal()} ${unit.label}" }
+    val weight = set.weightIn(unit)?.takeIf { it > 0f }?.let { "${it.formatWeightNumber()} ${unit.label}" }
     return when {
         weight != null && set.reps != null -> "$weight × ${set.reps}"
         weight != null -> weight

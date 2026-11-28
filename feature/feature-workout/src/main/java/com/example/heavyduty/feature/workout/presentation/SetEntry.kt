@@ -4,7 +4,6 @@ import com.example.heavyduty.core.domain.model.Effort
 import com.example.heavyduty.core.domain.model.WorkoutSet
 import com.example.heavyduty.core.domain.model.bestEstimatedOneRepMax
 import com.example.heavyduty.core.domain.model.estimatedOneRepMax
-import com.example.heavyduty.core.domain.model.kgToRounded
 import com.example.heavyduty.core.domain.model.toKgFrom
 
 /** What the next set is logged with: its reps or hold time, weight in kg, and effort. */
@@ -21,8 +20,8 @@ internal fun ActiveWorkoutUiState.setEntry(): SetEntry? {
     val durationSecs = if (isTimedInput) workTimerElapsedSecs.takeIf { it > 0 } ?: hint.durationSecs else null
     if (reps == null && durationSecs == null) return null
     // weightInput is typed in the exercise's current unit — always stored in kg. A hint is
-    // stored as the rounded value the lifter saw in the field, not the raw conversion.
-    val weightKg = (weightInput.toFloatOrNull() ?: hint.weightKg?.kgToRounded(unit))?.toKgFrom(unit)
+    // stored as what the lifter saw in the field (see SetHint.weightKgToLog).
+    val weightKg = weightInput.toFloatOrNull()?.toKgFrom(unit) ?: hint.weightKgToLog(unit)
     val effort = effortInput.toFloatOrNull()?.let { value ->
         if (preferredEffortScale == "RPE") Effort.Rpe(value) else Effort.Rir(value.toInt())
     }

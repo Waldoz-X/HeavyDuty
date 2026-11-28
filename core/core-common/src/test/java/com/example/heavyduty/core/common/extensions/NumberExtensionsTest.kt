@@ -43,4 +43,13 @@ class NumberExtensionsTest {
         assertEquals("5.4", 5.4000006f.formatDecimal())
         assertEquals("7k", 6_999.99f.formatCompact())
     }
+
+    @Test
+    fun `weights keep up to two decimals, with a point and no trailing zeros`() {
+        assertEquals("17.5", 17.5f.formatWeightNumber())
+        assertEquals("61.25", 61.25f.formatWeightNumber())
+        assertEquals("60", 60f.formatWeightNumber())
+        assertEquals("17.5", 17.499998f.formatWeightNumber())
+        assertEquals("1.25", 1.25f.formatWeightNumber())
+    }
 }

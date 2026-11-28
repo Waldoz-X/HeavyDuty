@@ -67,7 +67,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.heavyduty.core.common.R
-import com.example.heavyduty.core.common.extensions.formatDecimal
+import com.example.heavyduty.core.common.extensions.formatWeightNumber
 import com.example.heavyduty.core.domain.model.Prescription
 import com.example.heavyduty.core.domain.model.RoutineExercise
 import com.example.heavyduty.core.domain.model.WeightUnit
@@ -75,6 +75,7 @@ import com.example.heavyduty.core.domain.model.displayName
 import com.example.heavyduty.core.domain.model.displayUnit
 import com.example.heavyduty.core.domain.model.isPerSide
 import com.example.heavyduty.core.domain.model.kgToRounded
+import com.example.heavyduty.core.domain.model.kgToTyped
 import com.example.heavyduty.core.domain.model.label
 import com.example.heavyduty.core.domain.repository.RestTimerState
 import com.example.heavyduty.core.ui.components.HdButton
@@ -398,7 +399,7 @@ internal fun CurrentExerciseHeader(
                 exercise?.muscleGroup?.let { add(stringResource(it.nameResId)) }
                 if (!isFreeWorkout && routineExercise.targetSets > 0) {
                     val weight = routineExercise.targetWeight.takeIf { it > 0f }
-                        ?.let { " · ${it.kgToRounded(unit).formatDecimal()} ${unit.label}" }
+                        ?.let { " · ${it.kgToTyped(unit).formatWeightNumber()} ${unit.label}" }
                         .orEmpty()
                     add("${routineExercise.targetSets} × ${routineExercise.targetReps}$weight")
                     if (exercise?.isPerSide == true) {
@@ -441,7 +442,7 @@ internal fun SuggestionRow(suggestion: Prescription, weightUnit: WeightUnit, onU
         val weightKg = suggestion.weightKg?.takeIf { it > 0f }
         when {
             durationSecs != null -> append("$durationSecs s")
-            weightKg != null -> append("${suggestion.reps} · ${weightKg.kgToRounded(weightUnit).formatDecimal()} ${weightUnit.label}")
+            weightKg != null -> append("${suggestion.reps} · ${weightKg.kgToRounded(weightUnit).formatWeightNumber()} ${weightUnit.label}")
             else -> append("${suggestion.reps}")
         }
     }

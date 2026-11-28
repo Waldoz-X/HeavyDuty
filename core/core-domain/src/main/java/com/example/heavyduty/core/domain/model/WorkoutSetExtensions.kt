@@ -9,6 +9,12 @@ package com.example.heavyduty.core.domain.model
 fun List<WorkoutSet>.excludeWarmups(): List<WorkoutSet> = filter { !it.isWarmup }
 
 /**
+ * The set's weight shown in [unit]: exactly as typed when it was logged in [unit] (a set from
+ * before units were recorded counts as logged in it), converted to a loadable step otherwise.
+ */
+fun WorkoutSet.weightIn(unit: WeightUnit): Float? = weight?.kgShownIn(unit, typedIn = weightUnit ?: unit)
+
+/**
  * The set logged at [setNumber] in this exercise's most recent past session, if any — a
  * literal echo of what was logged, meant to prefill a free (unplanned) workout's inputs so
  * repeating last time's numbers doesn't require retyping them. Contrast with

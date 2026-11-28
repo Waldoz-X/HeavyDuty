@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.example.heavyduty.core.common.R
 import com.example.heavyduty.core.common.extensions.formatDecimal
+import com.example.heavyduty.core.common.extensions.formatWeightNumber
 import com.example.heavyduty.core.domain.model.Exercise
 import com.example.heavyduty.core.domain.model.WeightUnit
 import com.example.heavyduty.core.domain.model.barPresets
@@ -87,7 +88,7 @@ internal fun FinishWorkoutDialog(uiState: ActiveWorkoutUiState, onConfirm: () ->
 /** Asks before logging a weight far above the exercise's best — most likely a typo (609 for 60.9). */
 @Composable
 internal fun UnusualWeightDialog(check: UnusualWeight, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    fun shown(kg: Float) = "${kg.kgToRounded(check.unit).formatDecimal()} ${check.unit.label}"
+    fun shown(kg: Float) = "${kg.kgToRounded(check.unit).formatWeightNumber()} ${check.unit.label}"
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.workout_unusual_weight_title, shown(check.weightKg))) },

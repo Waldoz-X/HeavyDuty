@@ -87,14 +87,14 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.heavyduty.core.common.R
-import com.example.heavyduty.core.common.extensions.formatDecimal
+import com.example.heavyduty.core.common.extensions.formatWeightNumber
 import com.example.heavyduty.core.domain.model.ProgressionPolicy
 import com.example.heavyduty.core.domain.model.RoutineExercise
 import com.example.heavyduty.core.domain.model.WeightUnit
 import com.example.heavyduty.core.domain.model.WorkoutType
 import com.example.heavyduty.core.domain.model.displayName
 import com.example.heavyduty.core.domain.model.displayUnit
-import com.example.heavyduty.core.domain.model.kgToRounded
+import com.example.heavyduty.core.domain.model.kgToTyped
 import com.example.heavyduty.core.domain.model.label
 import com.example.heavyduty.core.ui.components.HdCard
 import com.example.heavyduty.core.ui.components.HdCardListSkeleton
@@ -796,7 +796,7 @@ private fun RoutineExercise.summary(): String {
     } else {
         "$targetSets × $targetReps"
     }
-    val weight = targetWeight.takeIf { it > 0f }?.let { " · ${it.kgToRounded(unit).formatDecimal()} ${unit.label}" }.orEmpty()
+    val weight = targetWeight.takeIf { it > 0f }?.let { " · ${it.kgToTyped(unit).formatWeightNumber()} ${unit.label}" }.orEmpty()
     return "$work$weight · ${formatRest(restBetweenSetsSecs)}"
 }
 

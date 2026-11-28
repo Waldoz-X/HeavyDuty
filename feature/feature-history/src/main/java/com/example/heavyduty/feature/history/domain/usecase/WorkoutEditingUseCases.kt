@@ -1,7 +1,10 @@
 package com.example.heavyduty.feature.history.domain.usecase
 
+import com.example.heavyduty.core.domain.model.WeightUnit
 import com.example.heavyduty.core.domain.model.WorkoutSession
 import com.example.heavyduty.core.domain.model.WorkoutSet
+import com.example.heavyduty.core.domain.model.toKgFrom
+import com.example.heavyduty.core.domain.model.weightIn
 import com.example.heavyduty.core.domain.repository.WorkoutHealthMirror
 import com.example.heavyduty.core.domain.repository.WorkoutRepository
 import java.util.concurrent.TimeUnit
@@ -45,9 +48,14 @@ class UpdateWorkoutDurationUseCase @Inject constructor(
 
 /** Fixes a logged set's weight (kg) and reps; its time, unit and exercise stay as logged. */
 class UpdateLoggedSetUseCase @Inject constructor(private val workoutRepository: WorkoutRepository) {
-    /** False (and nothing saved) for a negative weight or reps outside 1..[MAX_REPS]. */
-    suspend operator fun invoke(set: WorkoutSet, weightKg: Float, reps: Int): Boolean {
-        if (weightKg < 0f || reps !in 1..MAX_REPS) return false
+    /**
+     * Saves [weight] (in [unit]) and [reps]. A weight left as it was shown keeps the exact kg
+     * stored — the field shows it rounded to two decimals, and saving that back would nudge it.
+     * False (and nothing saved) for a negative weight or reps outside 1..[MAX_REPS].
+     */
+    suspend operator fun invoke(set: WorkoutSet, weight: Float, unit: WeightUnit, reps: Int): Boolean {
+        if (weight < 0f || reps !in 1..MAX_REPS) return false
+        val weightKg = if (set.weight != null && weight == set.weightIn(unit)) set.weight else weight.toKgFrom(unit)
         workoutRepository.updateSet(set.copy(weight = weightKg, reps = reps))
         return true
     }

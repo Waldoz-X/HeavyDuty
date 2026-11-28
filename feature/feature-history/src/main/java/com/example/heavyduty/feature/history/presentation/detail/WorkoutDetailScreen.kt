@@ -62,11 +62,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.heavyduty.core.common.R
-import com.example.heavyduty.core.common.extensions.formatDecimal
+import com.example.heavyduty.core.common.extensions.formatWeightNumber
 import com.example.heavyduty.core.domain.model.WeightUnit
 import com.example.heavyduty.core.domain.model.WorkoutSet
-import com.example.heavyduty.core.domain.model.kgToRounded
 import com.example.heavyduty.core.domain.model.label
+import com.example.heavyduty.core.domain.model.weightIn
 import com.example.heavyduty.core.ui.LocalWeightUnit
 import com.example.heavyduty.core.ui.components.HdButton
 import com.example.heavyduty.core.ui.components.HdCard
@@ -432,7 +432,7 @@ private fun SetRow(set: WorkoutSet, onEdit: () -> Unit, onDelete: () -> Unit) {
 @Composable
 private fun setSummary(set: WorkoutSet): String {
     val unit = set.weightUnit ?: LocalWeightUnit.current
-    val weight = set.weight?.let { "${it.kgToRounded(unit).formatDecimal()} ${unit.label}" }
+    val weight = set.weightIn(unit)?.let { "${it.formatWeightNumber()} ${unit.label}" }
     return when {
         set.reps != null && weight != null -> "$weight × ${set.reps}"
         set.reps != null -> "× ${set.reps}"
@@ -445,7 +445,7 @@ private fun setSummary(set: WorkoutSet): String {
 @Composable
 private fun EditSetDialog(set: WorkoutSet, onDismiss: () -> Unit, onSave: (weight: String, reps: String, unit: WeightUnit) -> Unit) {
     val unit = set.weightUnit ?: LocalWeightUnit.current
-    var weight by rememberSelectedText(set.weight?.kgToRounded(unit)?.formatDecimal() ?: "0")
+    var weight by rememberSelectedText(set.weightIn(unit)?.formatWeightNumber() ?: "0")
     var reps by rememberSelectedText(set.reps?.toString().orEmpty())
     val focus = rememberInitialFocus()
     AlertDialog(

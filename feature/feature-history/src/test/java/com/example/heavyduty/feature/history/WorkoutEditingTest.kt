@@ -9,6 +9,7 @@ import com.example.heavyduty.core.domain.model.WeightUnit
 import com.example.heavyduty.core.domain.model.WorkoutSession
 import com.example.heavyduty.core.domain.model.WorkoutSet
 import com.example.heavyduty.core.domain.model.WorkoutStatus
+import com.example.heavyduty.core.domain.model.toKgFrom
 import com.example.heavyduty.core.domain.repository.WorkoutHealthMirror
 import com.example.heavyduty.core.testing.FakeTrainingHistoryRepository
 import com.example.heavyduty.core.testing.FakeUserPreferencesRepository
@@ -119,14 +120,29 @@ class WorkoutEditingTest {
         val update = UpdateLoggedSetUseCase(repository)
         val set = repository.sets.value.first { it.id == 11L }
 
-        assertFalse(update(set, weightKg = -5f, reps = 8))
-        assertFalse(update(set, weightKg = 60f, reps = 0))
-        assertTrue(update(set, weightKg = 62.5f, reps = 6))
+        assertFalse(update(set, weight = -5f, unit = WeightUnit.KG, reps = 8))
+        assertFalse(update(set, weight = 60f, unit = WeightUnit.KG, reps = 0))
+        assertTrue(update(set, weight = 62.5f, unit = WeightUnit.KG, reps = 6))
 
         val fixed = repository.sets.value.first { it.id == 11L }
         assertEquals(62.5f, fixed.weight)
         assertEquals(6, fixed.reps)
         assertEquals(set.completedAt, fixed.completedAt)
+    }
+
+    @Test
+    fun `fixing only the reps leaves the weight exactly as it was`() = runTest {
+        val update = UpdateLoggedSetUseCase(repository)
+        val original = repository.sets.value.first { it.id == 11L }
+        val set = original.copy(weight = 17.5f.toKgFrom(WeightUnit.LB), weightUnit = WeightUnit.LB)
+        repository.updateSet(set)
+
+        // The dialog shows "17.5"; saving it back must not turn 7.9378662 kg into a re-converted value.
+        assertTrue(update(set, weight = 17.5f, unit = WeightUnit.LB, reps = 12))
+
+        val fixed = repository.sets.value.first { it.id == 11L }
+        assertEquals(set.weight, fixed.weight)
+        assertEquals(12, fixed.reps)
     }
 
     @Test

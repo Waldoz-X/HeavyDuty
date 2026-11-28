@@ -5,7 +5,6 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.heavyduty.core.common.R
 import com.example.heavyduty.core.common.flow.whileSubscribed
-import com.example.heavyduty.core.domain.model.toKgFrom
 import com.example.heavyduty.core.domain.repository.UserPreferencesRepository
 import com.example.heavyduty.core.domain.repository.WorkoutRepository
 import com.example.heavyduty.core.ui.components.BodyGender
@@ -79,7 +78,7 @@ class WorkoutDetailViewModel @Inject constructor(
             is WorkoutDetailUiEvent.OnSaveSet -> save(R.string.history_invalid_set) {
                 val weight = event.weight.trim().replace(',', '.').toFloatOrNull() ?: return@save false
                 val reps = event.reps.trim().toIntOrNull() ?: return@save false
-                updateLoggedSet(event.set, weightKg = weight.toKgFrom(event.unit), reps = reps)
+                updateLoggedSet(event.set, weight = weight, unit = event.unit, reps = reps)
             }
 
             is WorkoutDetailUiEvent.OnDeleteSet -> save(R.string.history_error_save) {

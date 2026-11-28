@@ -68,7 +68,7 @@ import com.example.heavyduty.core.domain.model.WeightUnit
 import com.example.heavyduty.core.domain.model.displayName
 import com.example.heavyduty.core.domain.model.displayUnit
 import com.example.heavyduty.core.domain.model.isBodyweight
-import com.example.heavyduty.core.domain.model.kgToRounded
+import com.example.heavyduty.core.domain.model.kgToTyped
 import com.example.heavyduty.core.domain.model.label
 import com.example.heavyduty.core.domain.model.loadStep
 import com.example.heavyduty.core.domain.model.toKgFrom
@@ -190,7 +190,7 @@ private fun WeightSection(routineExercise: RoutineExercise, unit: WeightUnit, on
         }
         NumberStepper(
             label = null,
-            value = routineExercise.targetWeight.kgToRounded(unit),
+            value = routineExercise.targetWeight.kgToTyped(unit),
             step = unit.loadStep,
             range = 0f..1000f,
             decimals = true,

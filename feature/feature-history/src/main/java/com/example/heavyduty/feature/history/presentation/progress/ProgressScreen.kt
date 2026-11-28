@@ -35,9 +35,13 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.heavyduty.core.common.R
 import com.example.heavyduty.core.common.extensions.formatDecimal
+import com.example.heavyduty.core.common.extensions.formatWeightNumber
 import com.example.heavyduty.core.domain.model.WeightUnit
 import com.example.heavyduty.core.domain.model.WorkoutSet
 import com.example.heavyduty.core.domain.model.kgTo
+import com.example.heavyduty.core.domain.model.kgToRounded
+import com.example.heavyduty.core.domain.model.kgToTyped
+import com.example.heavyduty.core.domain.model.weightIn
 import com.example.heavyduty.core.ui.components.HdCard
 import com.example.heavyduty.core.ui.components.HdCardsSkeleton
 import com.example.heavyduty.core.ui.components.HdEmptyState
@@ -176,13 +180,13 @@ private fun WeightSummaryCard(sets: List<WorkoutSet>, weightUnit: WeightUnit, un
 
         val weightSets = sets.filter { (it.weight ?: 0f) > 0f }
         if (weightSets.isNotEmpty()) {
-            val maxWeight = weightSets.maxOf { it.weight ?: 0f }.kgTo(weightUnit)
-            val latestWeight = (weightSets.first().weight ?: 0f).kgTo(weightUnit)
+            val maxWeight = weightSets.maxBy { it.weight ?: 0f }.weightIn(weightUnit) ?: 0f
+            val latestWeight = weightSets.first().weightIn(weightUnit) ?: 0f
             Text(
                 text = stringResource(
                     R.string.progress_max_latest,
-                    "${maxWeight.formatDecimal()} $unitLabel",
-                    "${latestWeight.formatDecimal()} $unitLabel"
+                    "${maxWeight.formatWeightNumber()} $unitLabel",
+                    "${latestWeight.formatWeightNumber()} $unitLabel"
                 ),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface
@@ -263,17 +267,17 @@ private fun PersonalRecordsCard(records: ExercisePersonalRecords, modifier: Modi
         ) {
             PersonalRecordItem(
                 label = stringResource(R.string.progress_max_weight),
-                value = records.maxWeight?.let { "${it.kgTo(weightUnit).formatDecimal()} $unitLabel" } ?: "—",
+                value = records.maxWeight?.let { "${it.kgToTyped(weightUnit).formatWeightNumber()} $unitLabel" } ?: "—",
                 detail = records.maxWeightReps?.let { pluralStringResource(R.plurals.progress_times_reps, it, it) }
             )
             PersonalRecordItem(
                 label = stringResource(R.string.progress_most_reps),
                 value = records.maxReps?.toString() ?: "—",
-                detail = records.maxRepsWeight?.let { "@ ${it.kgTo(weightUnit).formatDecimal()}$unitLabel" }
+                detail = records.maxRepsWeight?.let { "@ ${it.kgToTyped(weightUnit).formatWeightNumber()}$unitLabel" }
             )
             PersonalRecordItem(
                 label = stringResource(R.string.progress_estimated_1rm),
-                value = records.estimatedOneRepMax?.let { "${it.kgTo(weightUnit).formatDecimal()}$unitLabel" } ?: "—",
+                value = records.estimatedOneRepMax?.let { "${it.kgToRounded(weightUnit).formatWeightNumber()}$unitLabel" } ?: "—",
                 detail = null
             )
         }
