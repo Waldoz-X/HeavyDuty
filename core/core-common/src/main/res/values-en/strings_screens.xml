@@ -69,6 +69,7 @@
     <string name="history_invalid_set">Check the weight and reps</string>
     <string name="history_error_save">Couldn\'t save the change</string>
     <string name="history_delete_set">Delete set %1$d</string>
+    <string name="history_edit_set_unit_hint">Logged it with the wrong unit? Pick the right one: the number stays the same.</string>
     <string name="history_share">Share</string>
     <string name="history_share_title">Share workout</string>
     <string name="history_share_chooser">Share with</string>

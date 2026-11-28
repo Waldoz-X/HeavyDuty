@@ -23,6 +23,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -40,7 +41,8 @@ class TimerEngine @Inject constructor(
     @param:DefaultDispatcher private val defaultDispatcher: CoroutineDispatcher,
     private val device: TimerDevice,
     private val notifications: TimerNotifications,
-    private val clock: TimerClock
+    private val clock: TimerClock,
+    private val store: TimerStateStore
 ) : RestTimerController {
     private val engineScope = CoroutineScope(SupervisorJob() + defaultDispatcher)
 
@@ -69,6 +71,22 @@ class TimerEngine @Inject constructor(
      * (+15 s adjustments included — it used to come back as 1:15 and lose e.g. a Tabata setup).
      */
     private var setupBeforeWorkoutRest: TimerUiState? = null
+
+    init {
+        // A timer that was under way when the system closed the app carries on where it is now.
+        store.load()?.let { saved ->
+            _state.value = saved.resumedAt(clock.elapsedMillis())
+            if (_state.value.isRunning) {
+                device.startService()
+                if (_state.value.mode == TimerMode.STOPWATCH) startCountUp() else startCountDown()
+            }
+        }
+        // Saved whenever it changes shape (start, pause, +15 s, next round, end), not every second.
+        engineScope.launch {
+            _state.distinctUntilChanged { old, new -> old.shape() == new.shape() }
+                .collect { store.save(SavedTimer(it, clock.elapsedMillis())) }
+        }
+    }
 
     fun onEvent(event: TimerUiEvent) {
         when (event) {

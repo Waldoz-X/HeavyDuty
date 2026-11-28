@@ -1,9 +1,6 @@
 package com.example.heavyduty.core.domain.model
 
-import kotlin.math.round
-
-private const val WEIGHT_INCREMENT_KG = 2.5f
-private const val DELOAD_FRACTION = 0.10f
+internal const val DELOAD_FRACTION = 0.10f
 private const val TIME_INCREMENT_SECS = 5
 
 /**
@@ -21,7 +18,12 @@ data class ProgressionConfig(
     val targetSets: Int,
     val startingWeightKg: Float,
     /** Reps are logged as a total across both sides — the rep step must stay even. */
-    val isPerSide: Boolean = false
+    val isPerSide: Boolean = false,
+    /**
+     * The unit the exercise's equipment is in. Weight goes up in its plates ([WeightUnit.loadStep]:
+     * 2.5 kg or 5 lb), so a pound machine is never asked for 140.5 lb (135 lb + 2.5 kg).
+     */
+    val weightUnit: WeightUnit = WeightUnit.KG
 )
 
 /**
@@ -41,7 +43,8 @@ fun RoutineExercise.toProgressionConfig(): ProgressionConfig = ProgressionConfig
     stallThreshold = stallThreshold,
     targetSets = targetSets,
     startingWeightKg = targetWeight,
-    isPerSide = exercise?.isPerSide ?: false
+    isPerSide = exercise?.isPerSide ?: false,
+    weightUnit = displayUnit
 )
 
 /**
@@ -117,8 +120,6 @@ private fun consecutiveFailures(sessions: List<List<WorkoutSet>>, targetReps: In
     return failures
 }
 
-private fun Float.roundToNearestIncrement(): Float = round(this / WEIGHT_INCREMENT_KG) * WEIGHT_INCREMENT_KG
-
 private fun linearPrescription(sessions: List<List<WorkoutSet>>, config: ProgressionConfig): Prescription {
     val target = config.targetReps
     val last = sessions.lastOrNull()
@@ -126,7 +127,7 @@ private fun linearPrescription(sessions: List<List<WorkoutSet>>, config: Progres
     val lastWeight = last.mapNotNull { it.weight }.maxOrNull() ?: config.startingWeightKg
 
     if (sessionSucceeded(last, target)) {
-        return Prescription(sets = config.targetSets, reps = target, weightKg = lastWeight + WEIGHT_INCREMENT_KG)
+        return Prescription(sets = config.targetSets, reps = target, weightKg = config.heavier(lastWeight, last.heaviestUnit()))
     }
 
     val failures = consecutiveFailures(sessions, target)
@@ -134,7 +135,7 @@ private fun linearPrescription(sessions: List<List<WorkoutSet>>, config: Progres
         Prescription(
             sets = config.targetSets,
             reps = target,
-            weightKg = (lastWeight * (1f - DELOAD_FRACTION)).roundToNearestIncrement(),
+            weightKg = config.deloaded(lastWeight),
             isDeload = true,
             reasonNote = "$failures fallos seguidos: deload del ${(DELOAD_FRACTION * 100).toInt()}%"
         )
@@ -155,16 +156,20 @@ private fun greyskullPrescription(sessions: List<List<WorkoutSet>>, config: Prog
         amrapReps >= target * 2 -> Prescription(
             sets = config.targetSets,
             reps = target,
-            weightKg = lastWeight + WEIGHT_INCREMENT_KG * 2,
+            weightKg = config.heavier(lastWeight, last.heaviestUnit(), steps = 2),
             reasonNote = "Reps dobladas en la última serie: salto doble"
         )
 
-        amrapReps >= target -> Prescription(sets = config.targetSets, reps = target, weightKg = lastWeight + WEIGHT_INCREMENT_KG)
+        amrapReps >= target -> Prescription(
+            sets = config.targetSets,
+            reps = target,
+            weightKg = config.heavier(lastWeight, last.heaviestUnit())
+        )
 
         else -> Prescription(
             sets = config.targetSets,
             reps = target,
-            weightKg = (lastWeight * (1f - DELOAD_FRACTION)).roundToNearestIncrement(),
+            weightKg = config.deloaded(lastWeight),
             isDeload = true,
             reasonNote = "Fallo en la última serie: deload del ${(DELOAD_FRACTION * 100).toInt()}%"
         )
@@ -179,7 +184,7 @@ private fun doubleProgressionPrescription(sessions: List<List<WorkoutSet>>, conf
 
     val repStep = if (config.isPerSide) 2 else 1
     return if (minReps >= config.repRangeHigh) {
-        Prescription(sets = config.targetSets, reps = config.repRangeLow, weightKg = lastWeight + WEIGHT_INCREMENT_KG)
+        Prescription(sets = config.targetSets, reps = config.repRangeLow, weightKg = config.heavier(lastWeight, last.heaviestUnit()))
     } else {
         // Never below the range: after a bad day (3 reps in a 5–8 range) the target is the range's
         // start at the same weight, not 4. coerceAtLeast/AtMost, not coerceIn: a range typed

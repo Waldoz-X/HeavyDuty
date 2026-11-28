@@ -379,7 +379,7 @@ private fun relativeDayLabel(timeMillis: Long): String = when (val days = calend
 
 @Composable
 private fun TodayCard(uiState: DashboardUiState, onEvent: (DashboardUiEvent) -> Unit, modifier: Modifier = Modifier) {
-    val today = uiState.weekPlan.find { it.isToday } ?: return
+    val today = uiState.today ?: return
     HdCard(modifier = modifier) {
         Column {
             Text(

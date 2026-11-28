@@ -30,9 +30,6 @@ import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -76,6 +73,7 @@ import com.example.heavyduty.core.domain.model.usesRange
 import com.example.heavyduty.core.ui.components.HdChip
 import com.example.heavyduty.core.ui.components.HdExerciseThumbnail
 import com.example.heavyduty.core.ui.components.HdTonalButton
+import com.example.heavyduty.core.ui.components.HdWeightUnitToggle
 import com.example.heavyduty.core.ui.nameResId
 import kotlin.math.roundToInt
 
@@ -183,7 +181,7 @@ private fun WeightSection(routineExercise: RoutineExercise, unit: WeightUnit, on
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SectionLabel(stringResource(R.string.routine_weight), Modifier.weight(1f))
-            UnitToggle(
+            HdWeightUnitToggle(
                 unit = unit,
                 onUnitChange = { newUnit -> onUpdate(routineExercise.copy(weightUnit = newUnit)) }
             )
@@ -317,21 +315,6 @@ private fun SectionLabel(text: String, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.onSurface,
         modifier = modifier
     )
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun UnitToggle(unit: WeightUnit, onUnitChange: (WeightUnit) -> Unit) {
-    SingleChoiceSegmentedButtonRow {
-        listOf(WeightUnit.KG, WeightUnit.LB).forEachIndexed { index, option ->
-            SegmentedButton(
-                selected = unit == option,
-                onClick = { onUnitChange(option) },
-                shape = SegmentedButtonDefaults.itemShape(index = index, count = 2),
-                label = { Text(option.label) }
-            )
-        }
-    }
 }
 
 /**

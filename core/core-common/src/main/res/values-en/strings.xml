@@ -77,14 +77,14 @@
     <string name="backup_import_error_invalid">Invalid backup file</string>
     <string name="backup_import_error_read">Could not read file</string>
     <string name="backup_export_error_open">Could not open file</string>
-    <string name="backup_imported_stats">Imported · Routines: %1$d · Sessions: %2$d · Weigh-ins: %3$d · Custom exercises: %4$d</string>
+    <string name="backup_imported_stats">Imported · Routines: %1$d · Sessions: %2$d · Weigh-ins: %3$d · Custom exercises: %4$d · Calendar: %5$d</string>
     <plurals name="backup_imported_skipped">
-        <item quantity="one"> (%1$d reference skipped due to a missing exercise)</item>
-        <item quantity="other"> (%1$d references skipped due to missing exercises)</item>
+        <item quantity="one">\u0020(%1$d reference skipped due to a missing exercise)</item>
+        <item quantity="other">\u0020(%1$d references skipped due to missing exercises)</item>
     </plurals>
     <plurals name="backup_imported_already_present">
-        <item quantity="one"> · %1$d was already on this phone</item>
-        <item quantity="other"> · %1$d were already on this phone</item>
+        <item quantity="one">\u0020· %1$d was already on this phone</item>
+        <item quantity="other">\u0020· %1$d were already on this phone</item>
     </plurals>
 
     <!-- Dashboard -->

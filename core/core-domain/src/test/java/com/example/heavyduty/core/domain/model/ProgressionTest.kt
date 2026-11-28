@@ -149,6 +149,48 @@ class ProgressionTest {
         assertFalse(ProgressionPolicy.OFF.usesRange)
     }
 
+    // ------------------------------------------------------------------ pounds
+
+    private fun lb(pounds: Float) = pounds.toKgFrom(WeightUnit.LB)
+
+    @Test
+    fun `a pound machine goes up in 5 lb, not 2·5 kg`() {
+        val cfg = config(ProgressionPolicy.LINEAR, reps = 10).copy(weightUnit = WeightUnit.LB)
+
+        val next = nextPrescription(session(1, lb(135f), 10, 10, 10), cfg)
+
+        assertEquals(140f, next.weightKg!!.kgToTyped(WeightUnit.LB)) // not 140.5 lb
+    }
+
+    @Test
+    fun `in pounds the double jump is 10 lb and double progression adds 5 lb`() {
+        val greyskull = config(ProgressionPolicy.GREYSKULL_LP, reps = 5).copy(weightUnit = WeightUnit.LB)
+        assertEquals(145f, nextPrescription(session(1, lb(135f), 5, 5, 10), greyskull).weightKg!!.kgToTyped(WeightUnit.LB))
+
+        val double = config(ProgressionPolicy.DOUBLE_PROGRESSION, low = 8, high = 12).copy(weightUnit = WeightUnit.LB)
+        assertEquals(22.5f, nextPrescription(session(1, lb(17.5f), 12, 12, 12), double).weightKg!!.kgToTyped(WeightUnit.LB))
+    }
+
+    @Test
+    fun `a pound deload lands on the 5 lb grid`() {
+        val cfg = config(ProgressionPolicy.LINEAR, reps = 5, stall = 1).copy(weightUnit = WeightUnit.LB)
+
+        val next = nextPrescription(session(1, lb(135f), 5, 4), cfg)
+
+        assertTrue(next.isDeload)
+        assertEquals(120f, next.weightKg!!.kgToTyped(WeightUnit.LB)) // 121.5 → 120
+    }
+
+    @Test
+    fun `a set logged in kilos on a machine now in pounds still steps in pounds`() {
+        val cfg = config(ProgressionPolicy.LINEAR, reps = 5).copy(weightUnit = WeightUnit.LB)
+
+        val inKilos = session(1, 60f, 5, 5, 5).map { it.copy(weightUnit = WeightUnit.KG) }
+
+        // 60 kg = 132.28 lb; + 5 lb = 137.28 → on the 5 lb grid, something the machine has.
+        assertEquals(135f, nextPrescription(inKilos, cfg).weightKg!!.kgToTyped(WeightUnit.LB))
+    }
+
     // ------------------------------------------------------------------ GreySkull
 
     @Test

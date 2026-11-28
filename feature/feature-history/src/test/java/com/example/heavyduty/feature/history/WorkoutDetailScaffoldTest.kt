@@ -88,6 +88,17 @@ class WorkoutDetailScaffoldTest {
     }
 
     @Test
+    fun aSetsUnitCanBeCorrectedKeepingItsNumber() {
+        val (events, _) = show()
+
+        compose.onNodeWithText("80 kg × 8").performClick()
+        compose.onNodeWithText("lb").performClick()
+        compose.onNodeWithText("Guardar").performClick()
+
+        assertEquals(listOf(WorkoutDetailUiEvent.OnSaveSet(set, weight = "80", reps = "8", unit = WeightUnit.LB)), events)
+    }
+
+    @Test
     fun deletingTheWorkoutAsksFirst() {
         val (events, _) = show()
 

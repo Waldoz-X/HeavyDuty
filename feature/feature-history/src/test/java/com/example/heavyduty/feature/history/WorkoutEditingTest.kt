@@ -10,6 +10,7 @@ import com.example.heavyduty.core.domain.model.WorkoutSession
 import com.example.heavyduty.core.domain.model.WorkoutSet
 import com.example.heavyduty.core.domain.model.WorkoutStatus
 import com.example.heavyduty.core.domain.model.toKgFrom
+import com.example.heavyduty.core.domain.model.weightIn
 import com.example.heavyduty.core.domain.repository.WorkoutHealthMirror
 import com.example.heavyduty.core.testing.FakeTrainingHistoryRepository
 import com.example.heavyduty.core.testing.FakeUserPreferencesRepository
@@ -143,6 +144,21 @@ class WorkoutEditingTest {
         val fixed = repository.sets.value.first { it.id == 11L }
         assertEquals(set.weight, fixed.weight)
         assertEquals(12, fixed.reps)
+    }
+
+    @Test
+    fun `a set logged with the wrong unit is fixed by switching it - the number stays, its meaning changes`() = runTest {
+        val update = UpdateLoggedSetUseCase(repository)
+        val wrong = repository.sets.value.first { it.id == 11L }.copy(weight = 135f, weightUnit = WeightUnit.KG, reps = 10)
+        repository.updateSet(wrong)
+
+        // The dialog shows "135" with kg selected; the lifter picks lb and saves it as it is.
+        assertTrue(update(wrong, weight = 135f, unit = WeightUnit.LB, reps = 10))
+
+        val fixed = repository.sets.value.first { it.id == 11L }
+        assertEquals(WeightUnit.LB, fixed.weightUnit)
+        assertEquals(135f.toKgFrom(WeightUnit.LB), fixed.weight!!, 0.0001f)
+        assertEquals(135f, fixed.weightIn(WeightUnit.LB))
     }
 
     @Test

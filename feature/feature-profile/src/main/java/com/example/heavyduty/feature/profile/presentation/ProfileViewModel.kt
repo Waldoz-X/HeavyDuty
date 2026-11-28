@@ -319,7 +319,9 @@ class ProfileViewModel @Inject constructor(
                             result.routinesImported,
                             result.sessionsImported,
                             result.bodyWeightEntriesImported,
-                            result.customExercisesImported
+                            result.customExercisesImported,
+                            // Weekly-plan entries and single-date changes it brought in.
+                            result.calendarEntriesImported
                         )
                     )
                     if (result.skippedReferences > 0) {

@@ -35,12 +35,22 @@ class TimerEngineTest {
     /** Time the phone spent asleep: it counts on the clock, but no delay wakes up for it. */
     private var sleptMillis = 0L
 
-    private fun TestScope.engine() = TimerEngine(
+    private fun TestScope.engine(notifications: TimerNotifications = this@TimerEngineTest.notifications) = TimerEngine(
         StandardTestDispatcher(testScheduler),
         device,
         notifications,
-        TimerClock { testScheduler.currentTime + sleptMillis }
+        TimerClock { testScheduler.currentTime + sleptMillis },
+        store
     )
+
+    /** What survives the app being closed: the store, not the engine. */
+    private val store = object : TimerStateStore {
+        var saved: SavedTimer? = null
+        override fun save(timer: SavedTimer) {
+            saved = timer
+        }
+        override fun load() = saved
+    }
 
     @Test
     fun `counts down every second while running`() = runTest {
@@ -294,5 +304,73 @@ class TimerEngineTest {
 
         assertEquals(TimerMode.EMOM, engine.state.value.mode)
         assertEquals(60, engine.state.value.totalSeconds)
+    }
+
+    // ---------------------------------------------------------------- app closed by the system
+
+    @Test
+    fun `a rest under way carries on after the app is closed and opened again`() = runTest {
+        val before = engine()
+        before.startRest(90)
+        advanceTimeBy(10.seconds)
+        runCurrent()
+
+        // The system closes the app; it's opened again 30 s later. (The old engine lingers in
+        // this test's memory, so the new one gets its own notifications to count.)
+        sleptMillis = 30_000
+        val reopened: TimerNotifications = mockk(relaxed = true)
+        val after = engine(reopened)
+        runCurrent()
+
+        assertTrue(after.state.value.isRunning)
+        assertEquals(50, after.state.value.remainingSeconds)
+        advanceUntilIdle()
+        verify(exactly = 1) { reopened.notifyRestFinished() }
+    }
+
+    @Test
+    fun `a rest that ran out while the app was closed comes back at its start, with no late alert`() = runTest {
+        val before = engine()
+        before.startRest(60)
+        runCurrent()
+
+        sleptMillis = 5 * 60_000
+        val reopened: TimerNotifications = mockk(relaxed = true)
+        val after = engine(reopened)
+        runCurrent()
+
+        assertFalse(after.state.value.isRunning)
+        assertEquals(60, after.state.value.remainingSeconds)
+        verify(exactly = 0) { reopened.notifyRestFinished() }
+    }
+
+    @Test
+    fun `a paused timer and a stopwatch come back as they were`() = runTest {
+        val paused = engine()
+        paused.startRest(60)
+        advanceTimeBy(15.seconds)
+        runCurrent()
+        paused.onEvent(TimerUiEvent.OnStartPause)
+        runCurrent()
+        sleptMillis = 600_000
+        val pausedAgain = engine()
+        assertTrue(pausedAgain.state.value.isPaused)
+        assertEquals(45, pausedAgain.state.value.remainingSeconds)
+        pausedAgain.onEvent(TimerUiEvent.OnReset)
+        runCurrent()
+
+        val stopwatch = engine()
+        stopwatch.onEvent(TimerUiEvent.OnModeSelect(TimerMode.STOPWATCH))
+        stopwatch.onEvent(TimerUiEvent.OnStartPause)
+        advanceTimeBy(5.seconds)
+        runCurrent()
+        sleptMillis += 20_000
+        val stopwatchAgain = engine()
+        runCurrent()
+        assertTrue(stopwatchAgain.state.value.isRunning)
+        assertEquals(25, stopwatchAgain.state.value.elapsedSeconds)
+        // Both copies stop: a stopwatch left running would tick forever in virtual time.
+        stopwatch.onEvent(TimerUiEvent.OnReset)
+        stopwatchAgain.onEvent(TimerUiEvent.OnReset)
     }
 }

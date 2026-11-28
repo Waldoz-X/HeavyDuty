@@ -72,6 +72,7 @@ import com.example.heavyduty.core.ui.components.HdButton
 import com.example.heavyduty.core.ui.components.HdCard
 import com.example.heavyduty.core.ui.components.HdCardsSkeleton
 import com.example.heavyduty.core.ui.components.HdErrorState
+import com.example.heavyduty.core.ui.components.HdWeightUnitToggle
 import com.example.heavyduty.core.ui.formatTotalWeight
 import com.example.heavyduty.feature.history.domain.model.ExerciseSets
 import java.text.SimpleDateFormat
@@ -444,8 +445,10 @@ private fun setSummary(set: WorkoutSet): String {
 /** Weight in the unit the set was logged in, and reps. */
 @Composable
 private fun EditSetDialog(set: WorkoutSet, onDismiss: () -> Unit, onSave: (weight: String, reps: String, unit: WeightUnit) -> Unit) {
-    val unit = set.weightUnit ?: LocalWeightUnit.current
-    var weight by rememberSelectedText(set.weightIn(unit)?.formatWeightNumber() ?: "0")
+    val loggedUnit = set.weightUnit ?: LocalWeightUnit.current
+    // Switching keeps the number: it's for a set logged with the wrong unit, not a conversion.
+    var unit by rememberSaveable { mutableStateOf(loggedUnit) }
+    var weight by rememberSelectedText(set.weightIn(loggedUnit)?.formatWeightNumber() ?: "0")
     var reps by rememberSelectedText(set.reps?.toString().orEmpty())
     val focus = rememberInitialFocus()
     AlertDialog(
@@ -467,6 +470,12 @@ private fun EditSetDialog(set: WorkoutSet, onDismiss: () -> Unit, onSave: (weigh
                     label = { Text(stringResource(R.string.history_reps_label)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true
+                )
+                HdWeightUnitToggle(unit = unit, onUnitChange = { unit = it })
+                Text(
+                    text = stringResource(R.string.history_edit_set_unit_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         },

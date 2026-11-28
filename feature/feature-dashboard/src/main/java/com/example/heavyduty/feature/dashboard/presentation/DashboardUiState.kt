@@ -23,6 +23,8 @@ data class DashboardUiState(
     val recentWorkoutEndTime: Long? = null,
     val weeklyMuscleVolume: Map<com.example.heavyduty.core.domain.model.MuscleGroup, Float> = emptyMap(),
     val weekPlan: List<DayPlanUi> = emptyList(),
+    /** Today's plan, whichever week the strip is showing (the Today card follows it, not the strip). */
+    val today: DayPlanUi? = null,
     val weekOffset: Int = 0,
     /** Week strip or whole month, as last chosen (see UserPreferencesRepository.dashboardCalendarView). */
     val calendarView: CalendarViewMode = CalendarViewMode.WEEK,

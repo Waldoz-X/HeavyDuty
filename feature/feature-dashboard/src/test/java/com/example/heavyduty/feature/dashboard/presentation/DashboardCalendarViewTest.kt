@@ -33,6 +33,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -132,5 +133,18 @@ class DashboardCalendarViewTest {
         assertEquals(CalendarViewMode.WEEK, vm.uiState.value.calendarView)
         assertEquals(weekBefore, vm.uiState.value.weekPlan)
         assertEquals(0, vm.uiState.value.weekOffset)
+    }
+
+    @Test
+    fun `today's card stays when the strip shows another week`() {
+        val vm = viewModel()
+        val today = vm.uiState.value.today
+        assertEquals(LocalDate.of(2026, 10, 8), today?.date)
+
+        vm.onEvent(DashboardUiEvent.OnWeekPrev)
+        vm.onEvent(DashboardUiEvent.OnWeekPrev)
+
+        assertTrue(vm.uiState.value.weekPlan.none { it.isToday })
+        assertEquals(today, vm.uiState.value.today)
     }
 }

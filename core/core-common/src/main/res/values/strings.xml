@@ -82,16 +82,16 @@
     <string name="backup_import_error_invalid">Archivo de respaldo inválido</string>
     <string name="backup_import_error_read">No se pudo leer el archivo</string>
     <string name="backup_export_error_open">No se pudo abrir el archivo</string>
-    <string name="backup_imported_stats">Importado · Rutinas: %1$d · Sesiones: %2$d · Registros de peso: %3$d · Ejercicios propios: %4$d</string>
+    <string name="backup_imported_stats">Importado · Rutinas: %1$d · Sesiones: %2$d · Registros de peso: %3$d · Ejercicios propios: %4$d · Calendario: %5$d</string>
     <plurals name="backup_imported_skipped">
-        <item quantity="one"> (%1$d referencia omitida por ejercicios no encontrados)</item>
-        <item quantity="other"> (%1$d referencias omitidas por ejercicios no encontrados)</item>
-        <item quantity="many"> (%1$d referencias omitidas por ejercicios no encontrados)</item>
+        <item quantity="one">\u0020(%1$d referencia omitida por ejercicios no encontrados)</item>
+        <item quantity="other">\u0020(%1$d referencias omitidas por ejercicios no encontrados)</item>
+        <item quantity="many">\u0020(%1$d referencias omitidas por ejercicios no encontrados)</item>
     </plurals>
     <plurals name="backup_imported_already_present">
-        <item quantity="one"> · %1$d ya estaba en el teléfono</item>
-        <item quantity="other"> · %1$d ya estaban en el teléfono</item>
-        <item quantity="many"> · %1$d ya estaban en el teléfono</item>
+        <item quantity="one">\u0020· %1$d ya estaba en el teléfono</item>
+        <item quantity="other">\u0020· %1$d ya estaban en el teléfono</item>
+        <item quantity="many">\u0020· %1$d ya estaban en el teléfono</item>
     </plurals>
 
     <!-- Dashboard -->

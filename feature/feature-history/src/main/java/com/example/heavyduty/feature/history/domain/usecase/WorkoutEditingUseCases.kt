@@ -49,14 +49,18 @@ class UpdateWorkoutDurationUseCase @Inject constructor(
 /** Fixes a logged set's weight (kg) and reps; its time, unit and exercise stay as logged. */
 class UpdateLoggedSetUseCase @Inject constructor(private val workoutRepository: WorkoutRepository) {
     /**
-     * Saves [weight] (in [unit]) and [reps]. A weight left as it was shown keeps the exact kg
-     * stored — the field shows it rounded to two decimals, and saving that back would nudge it.
-     * False (and nothing saved) for a negative weight or reps outside 1..[MAX_REPS].
+     * Saves [weight] in [unit], and [reps]. [unit] may differ from the one the set was logged in:
+     * that fixes a set logged with the wrong unit (135 typed with kg on, for a lb machine) — the
+     * number stays, what it means changes. A weight left as it was shown, in the same unit, keeps
+     * the exact kg stored: the field shows it rounded to two decimals, and saving that back would
+     * nudge it. False (and nothing saved) for a negative weight or reps outside 1..[MAX_REPS].
      */
     suspend operator fun invoke(set: WorkoutSet, weight: Float, unit: WeightUnit, reps: Int): Boolean {
         if (weight < 0f || reps !in 1..MAX_REPS) return false
-        val weightKg = if (set.weight != null && weight == set.weightIn(unit)) set.weight else weight.toKgFrom(unit)
-        workoutRepository.updateSet(set.copy(weight = weightKg, reps = reps))
+        val sameUnit = (set.weightUnit ?: unit) == unit
+        val unchanged = sameUnit && set.weight != null && weight == set.weightIn(unit)
+        val weightKg = if (unchanged) set.weight else weight.toKgFrom(unit)
+        workoutRepository.updateSet(set.copy(weight = weightKg, reps = reps, weightUnit = unit))
         return true
     }
 }

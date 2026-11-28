@@ -138,6 +138,7 @@ class DashboardViewModel @Inject constructor(
                     _uiState.update {
                         it.copy(
                             weekPlan = plan,
+                            today = thisWeek.find { day -> day.isToday },
                             plannedDaysThisWeek = thisWeek.count { day -> day.routines.isNotEmpty() }
                         )
                     }

@@ -73,6 +73,7 @@
     <string name="history_invalid_set">Revisa el peso y las repeticiones</string>
     <string name="history_error_save">No se pudo guardar el cambio</string>
     <string name="history_delete_set">Eliminar serie %1$d</string>
+    <string name="history_edit_set_unit_hint">¿Lo registraste con la unidad equivocada? Elige la correcta: el número se queda igual.</string>
     <string name="history_share">Compartir</string>
     <string name="history_share_title">Compartir entrenamiento</string>
     <string name="history_share_chooser">Compartir con</string>
