@@ -212,4 +212,17 @@ class CalendarViewModelTest {
         assertEquals(before, calendar.entries.value)
         assertNull(vm.uiState.value.month)
     }
+
+    @Test
+    fun `back to the week, the weekly plan and its day selection work as before`() {
+        val vm = viewModel()
+        vm.onEvent(CalendarUiEvent.OnViewModeChange(CalendarViewMode.MONTH))
+        vm.onEvent(CalendarUiEvent.OnViewModeChange(CalendarViewMode.WEEK))
+
+        vm.onEvent(CalendarUiEvent.OnDaySelect(monday))
+
+        assertEquals(CalendarViewMode.WEEK, vm.uiState.value.viewMode)
+        assertEquals(monday, vm.uiState.value.selectedDay)
+        assertEquals(listOf(10L, 11L), vm.uiState.value.weekSchedule.getValue(monday).map { it.routineId })
+    }
 }

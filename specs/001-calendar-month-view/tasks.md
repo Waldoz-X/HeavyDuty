@@ -142,16 +142,16 @@ esas fechas cambian; el plan semanal no; Inicio y el recordatorio usan el plan d
 **Independent Test**: sin elección previa ambos abren en Semana; todo lo de hoy sigue funcionando
 (quickstart.md, escenario 6)
 
-- [ ] T034 [P] [US4] Prueba Robolectric: por defecto Semana en Inicio y Calendario, y volver de Mes a Semana restaura la vista actual, en feature/feature-dashboard/…t/feature/dashboard/presentation/DashboardCalendarViewTest.kt y feature/feature-calendar/…t/feature/calendar/presentation/CalendarViewModelTest.kt
-- [ ] T035 [US4] Revisar que la navegación de semanas, la tarjeta "Hoy" y asignar/quitar en la vista Semana de Calendario no cambiaron (ajustar si alguna prueba existente falla) en feature/feature-dashboard/…/feature/dashboard/presentation/DashboardScreen.kt y feature/feature-calendar/…/feature/calendar/presentation/CalendarScreen.kt
+- [X] T034 [P] [US4] Prueba Robolectric: por defecto Semana en Inicio y Calendario, y volver de Mes a Semana restaura la vista actual, en feature/feature-dashboard/…t/feature/dashboard/presentation/DashboardCalendarViewTest.kt y feature/feature-calendar/…t/feature/calendar/presentation/CalendarViewModelTest.kt
+- [X] T035 [US4] Revisar que la navegación de semanas, la tarjeta "Hoy" y asignar/quitar en la vista Semana de Calendario no cambiaron (ajustar si alguna prueba existente falla) en feature/feature-dashboard/…/feature/dashboard/presentation/DashboardScreen.kt y feature/feature-calendar/…/feature/calendar/presentation/CalendarScreen.kt
 
 ---
 
 ## Phase 7: Polish & Cross-Cutting Concerns
 
-- [ ] T036 [P] Revisar textos en inglés, nombres de mes según el idioma y letra grande del sistema en ambas vistas (core/core-common/src/main/res/values-en/strings_screens.xml, core/core-ui/…/core/ui/components/HdMonthGrid.kt)
-- [ ] T037 Ejecutar con gradlew.bat `spotlessApply testDebugUnitTest detekt :app:lintDebug :app:assembleDebug` y `:core:core-data:connectedDebugAndroidTest` en verde (detekt en cero, config en config/detekt)
-- [ ] T038 Validar en el emulador los 7 escenarios (incluida la medición de SC-003: cambio Semana↔Mes y de mes con un año de sesiones sembradas en la app debug) de specs/001-calendar-month-view/quickstart.md con adb fijado a `emulator-5554` y limpiar los datos de prueba
+- [X] T036 [P] Revisar textos en inglés, nombres de mes según el idioma y letra grande del sistema en ambas vistas (core/core-common/src/main/res/values-en/strings_screens.xml, core/core-ui/…/core/ui/components/HdMonthGrid.kt)
+- [X] T037 Ejecutar con gradlew.bat `spotlessApply testDebugUnitTest detekt :app:lintDebug :app:assembleDebug` y `:core:core-data:connectedDebugAndroidTest` en verde (detekt en cero, config en config/detekt)
+- [X] T038 Validar en el emulador los 7 escenarios (incluida la medición de SC-003: cambio Semana↔Mes y de mes con un año de sesiones sembradas en la app debug) de specs/001-calendar-month-view/quickstart.md con adb fijado a `emulator-5554` y limpiar los datos de prueba
 
 ---
 

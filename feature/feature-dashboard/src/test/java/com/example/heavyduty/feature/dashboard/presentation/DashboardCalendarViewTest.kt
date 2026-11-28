@@ -118,4 +118,19 @@ class DashboardCalendarViewTest {
         assertEquals(sessions, history.sessions.value)
         assertNull(vm.uiState.value.month)
     }
+
+    @Test
+    fun `back to the week, the week strip is exactly what it was`() {
+        val vm = viewModel()
+        val weekBefore = vm.uiState.value.weekPlan
+        assertEquals(7, weekBefore.size)
+
+        vm.onEvent(DashboardUiEvent.OnCalendarViewChange(CalendarViewMode.MONTH))
+        vm.onEvent(DashboardUiEvent.OnMonthChange(YearMonth.of(2026, 3)))
+        vm.onEvent(DashboardUiEvent.OnCalendarViewChange(CalendarViewMode.WEEK))
+
+        assertEquals(CalendarViewMode.WEEK, vm.uiState.value.calendarView)
+        assertEquals(weekBefore, vm.uiState.value.weekPlan)
+        assertEquals(0, vm.uiState.value.weekOffset)
+    }
 }
