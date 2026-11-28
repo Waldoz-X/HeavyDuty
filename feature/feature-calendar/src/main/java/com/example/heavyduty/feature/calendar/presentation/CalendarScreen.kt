@@ -45,12 +45,14 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.heavyduty.core.common.R
 import com.example.heavyduty.core.domain.model.CalendarEntry
+import com.example.heavyduty.core.domain.model.CalendarViewMode
 import com.example.heavyduty.core.domain.model.Routine
 import com.example.heavyduty.core.ui.components.HdCard
 import com.example.heavyduty.core.ui.components.HdCardsSkeleton
 import com.example.heavyduty.core.ui.components.HdEmptyState
 import com.example.heavyduty.core.ui.components.HdErrorState
 import com.example.heavyduty.core.ui.components.HdTonalButton
+import com.example.heavyduty.core.ui.components.HdViewModeToggle
 import com.example.heavyduty.core.ui.nameResId
 import java.time.DayOfWeek
 import java.time.format.TextStyle
@@ -93,14 +95,23 @@ fun CalendarScreen(onRoutineClick: (Long) -> Unit, modifier: Modifier = Modifier
                 color = MaterialTheme.colorScheme.onSurface
             )
 
+            Spacer(modifier = Modifier.height(12.dp))
+
+            HdViewModeToggle(mode = uiState.viewMode, onModeChange = { viewModel.onEvent(CalendarUiEvent.OnViewModeChange(it)) })
+
             Spacer(modifier = Modifier.height(16.dp))
 
+            val month = uiState.month
             when {
                 uiState.isLoading -> {
                     HdCardsSkeleton(modifier = Modifier.padding(16.dp), heights = listOf(56.dp, 96.dp, 96.dp))
                 }
 
                 uiState.loadFailed -> HdErrorState()
+
+                uiState.viewMode == CalendarViewMode.MONTH && month != null -> {
+                    CalendarMonthView(month = month, selectedDate = uiState.selectedDate, onEvent = viewModel::onEvent)
+                }
 
                 else -> {
                     WeekDaySelector(selectedDay = uiState.selectedDay, weekSchedule = uiState.weekSchedule, onEvent = viewModel::onEvent)

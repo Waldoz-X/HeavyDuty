@@ -88,13 +88,13 @@ las del lunes; Inicio conserva su propia vista (quickstart.md, escenario 2)
 
 ### Tests for User Story 2
 
-- [ ] T017 [P] [US2] Ampliar feature/feature-calendar/…t/feature/calendar/presentation/CalendarViewModelTest.kt con vista guardada aparte de Inicio, navegación de meses, fecha seleccionada y ninguna escritura al cambiar de vista o de mes (FR-012)
+- [X] T017 [P] [US2] Ampliar feature/feature-calendar/…t/feature/calendar/presentation/CalendarViewModelTest.kt con vista guardada aparte de Inicio, navegación de meses, fecha seleccionada y ninguna escritura al cambiar de vista o de mes (FR-012)
 
 ### Implementation for User Story 2
 
-- [ ] T018 [US2] Crear `GetMonthPlanUseCase` (fechas visibles, `planDays`; "hoy" del reloj en cada cálculo, como T013) en feature/feature-calendar/…/feature/calendar/domain/usecase/GetMonthPlanUseCase.kt
-- [ ] T019 [US2] Añadir vista, mes, plan del mes y fecha seleccionada al estado y al ViewModel en feature/feature-calendar/…/feature/calendar/presentation/CalendarUiState.kt y CalendarViewModel.kt
-- [ ] T020 [US2] Selector bajo el título y `HdMonthGrid` en vista Mes, con la lista de rutinas de la fecha tocada (solo lectura en esta fase) en feature/feature-calendar/…/feature/calendar/presentation/CalendarScreen.kt
+- [X] T018 [US2] Crear `GetMonthPlanUseCase` (fechas visibles, `planDays`; "hoy" del reloj en cada cálculo, como T013) en feature/feature-calendar/…/feature/calendar/domain/usecase/GetMonthPlanUseCase.kt
+- [X] T019 [US2] Añadir vista, mes, plan del mes y fecha seleccionada al estado y al ViewModel en feature/feature-calendar/…/feature/calendar/presentation/CalendarUiState.kt y CalendarViewModel.kt
+- [X] T020 [US2] Selector bajo el título y `HdMonthGrid` en vista Mes, con la lista de rutinas de la fecha tocada (solo lectura en esta fase) en feature/feature-calendar/…/feature/calendar/presentation/CalendarScreen.kt
 
 **Checkpoint**: US1 y US2 funcionan cada una por su lado
 

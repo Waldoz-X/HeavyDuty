@@ -3,30 +3,46 @@ package com.example.heavyduty.feature.calendar.presentation
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.heavyduty.core.common.R
+import com.example.heavyduty.core.domain.model.CalendarViewMode
+import com.example.heavyduty.core.domain.model.Clock
 import com.example.heavyduty.core.domain.repository.CalendarRepository
 import com.example.heavyduty.core.domain.repository.RoutineRepository
+import com.example.heavyduty.core.domain.repository.UserPreferencesRepository
 import com.example.heavyduty.feature.calendar.domain.usecase.AssignRoutineToDayUseCase
 import com.example.heavyduty.feature.calendar.domain.usecase.DuplicateCalendarEntryException
+import com.example.heavyduty.feature.calendar.domain.usecase.GetMonthPlanUseCase
 import com.example.heavyduty.feature.calendar.domain.usecase.GetWeekScheduleUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Instant
+import java.time.YearMonth
+import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class CalendarViewModel @Inject constructor(
     private val getWeekScheduleUseCase: GetWeekScheduleUseCase,
     private val assignRoutineToDayUseCase: AssignRoutineToDayUseCase,
     private val calendarRepository: CalendarRepository,
-    private val routineRepository: RoutineRepository
+    private val routineRepository: RoutineRepository,
+    private val getMonthPlan: GetMonthPlanUseCase,
+    private val userPreferences: UserPreferencesRepository,
+    clock: Clock
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(CalendarUiState())
@@ -37,9 +53,13 @@ class CalendarViewModel @Inject constructor(
     private val _uiEffect = Channel<CalendarUiEffect>(Channel.BUFFERED)
     val uiEffect: Flow<CalendarUiEffect> = _uiEffect.receiveAsFlow()
 
+    /** The month the month view shows; starts at the current one. */
+    private val displayedMonth = MutableStateFlow(YearMonth.from(Instant.ofEpochMilli(clock.nowMillis()).atZone(ZoneId.systemDefault())))
+
     init {
         observeSchedule()
         observeRoutines()
+        observeMonth()
     }
 
     fun onEvent(event: CalendarUiEvent) {
@@ -75,6 +95,17 @@ class CalendarViewModel @Inject constructor(
                 }
             }
 
+            is CalendarUiEvent.OnViewModeChange -> viewModelScope.launch { userPreferences.setCalendarScreenView(event.mode) }
+
+            is CalendarUiEvent.OnMonthChange -> {
+                displayedMonth.value = event.month
+                _uiState.update { it.copy(selectedDate = null, isPickingRoutine = false) }
+            }
+
+            is CalendarUiEvent.OnDateSelect -> _uiState.update {
+                it.copy(selectedDate = event.date.takeIf { date -> date != it.selectedDate }, isPickingRoutine = false)
+            }
+
             is CalendarUiEvent.OnRemoveEntry -> {
                 viewModelScope.launch {
                     try {
@@ -98,6 +129,19 @@ class CalendarViewModel @Inject constructor(
                 .collect { schedule ->
                     _uiState.update { it.copy(weekSchedule = schedule, isLoading = false) }
                 }
+        }
+    }
+
+    /** The chosen view, and — only in month view — the month shown, read again whenever either changes. */
+    private fun observeMonth() {
+        viewModelScope.launch {
+            userPreferences.calendarScreenView
+                .combine(displayedMonth) { view, month -> view to month }
+                .flatMapLatest { (view, month) ->
+                    if (view == CalendarViewMode.MONTH) getMonthPlan(month).map { view to it } else flowOf(view to null)
+                }
+                .catch { _uiState.update { it.copy(loadFailed = true) } }
+                .collect { (view, month) -> _uiState.update { it.copy(viewMode = view, month = month) } }
         }
     }
 
