@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -313,7 +314,9 @@ private fun MainChrome(
             // Lets screens share elements across navigation (see core.ui.hdSharedBounds).
             // Consumed as well as applied, so screens with their own Scaffold don't pad for the
             // same insets again (in landscape that left a cutout-wide gap beside the rail).
-            SharedTransitionLayout(modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)) {
+            // The keyboard shrinks the content instead of panning the whole window (which pushed
+            // the top bar under the status bar); what the bottom bar already covers isn't added twice.
+            SharedTransitionLayout(modifier = Modifier.padding(innerPadding).consumeWindowInsets(innerPadding).imePadding()) {
                 CompositionLocalProvider(LocalSharedTransitionScope provides this) {
                     HeavyDutyNavHost(navController = navController)
                 }

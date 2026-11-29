@@ -91,6 +91,23 @@ import kotlinx.coroutines.launch
 private val SetColumnWidth = 44.dp
 private val ValueColumnWidth = 76.dp
 private val ActionColumnWidth = 48.dp
+private val ColumnGap = 6.dp
+
+/** Narrowest the weight/reps columns get on a small phone (still holds "132.5"). */
+private val MinValueColumnWidth = 58.dp
+
+/** What "Anterior" keeps for itself, so "8 × 60" stays readable on a 360 dp-wide phone. */
+private val MinPreviousColumnWidth = 72.dp
+
+/**
+ * The weight and reps columns' width in a row [rowWidth] wide: [ValueColumnWidth] where there's
+ * room, less on a narrow phone so "Anterior" keeps [MinPreviousColumnWidth] (at a fixed 76 dp it
+ * was left about 36 dp there).
+ */
+private fun valueColumnWidth(rowWidth: Dp): Dp {
+    val fixed = SetColumnWidth + ActionColumnWidth + ColumnGap * COLUMN_GAPS + MinPreviousColumnWidth
+    return ((rowWidth - fixed) / 2).coerceIn(MinValueColumnWidth, ValueColumnWidth)
+}
 
 @Composable
 internal fun SetTable(
@@ -108,48 +125,55 @@ internal fun SetTable(
     val shownSetIds = remember(routineExercise.exerciseId) { loggedSets.mapTo(HashSet()) { it.id } }
 
     HdCard(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, modifier = modifier) {
-        TableRow {
-            HeaderCell(stringResource(R.string.workout_col_set), Modifier.width(SetColumnWidth))
-            HeaderCell(stringResource(R.string.workout_col_previous), Modifier.weight(1f))
-            UnitToggleHeader(
-                label = weightHeader,
-                onToggle = { onEvent(ActiveWorkoutUiEvent.OnToggleUnit) },
-                modifier = Modifier.width(ValueColumnWidth)
-            )
-            HeaderCell(
-                stringResource(if (uiState.isTimedInput) R.string.workout_col_time else R.string.workout_col_reps),
-                Modifier.width(ValueColumnWidth)
-            )
-            Spacer(modifier = Modifier.width(ActionColumnWidth))
-        }
-        Spacer(modifier = Modifier.height(4.dp))
+        BoxWithConstraints {
+            val valueWidth = valueColumnWidth(maxWidth)
+            Column {
+                TableRow {
+                    HeaderCell(stringResource(R.string.workout_col_set), Modifier.width(SetColumnWidth))
+                    HeaderCell(stringResource(R.string.workout_col_previous), Modifier.weight(1f))
+                    UnitToggleHeader(
+                        label = weightHeader,
+                        onToggle = { onEvent(ActiveWorkoutUiEvent.OnToggleUnit) },
+                        modifier = Modifier.width(valueWidth)
+                    )
+                    HeaderCell(
+                        stringResource(if (uiState.isTimedInput) R.string.workout_col_time else R.string.workout_col_reps),
+                        Modifier.width(valueWidth)
+                    )
+                    Spacer(modifier = Modifier.width(ActionColumnWidth))
+                }
+                Spacer(modifier = Modifier.height(4.dp))
 
-        loggedSets.forEach { set ->
-            // Keyed so a row's swipe and entrance state stay with its set when another is removed.
-            key(set.id) {
-                val isNew = set.id !in shownSetIds
-                SideEffect { shownSetIds += set.id }
-                LoggedSetRow(
-                    set = set,
-                    previous = uiState.previousSets[set.setNumber],
+                loggedSets.forEach { set ->
+                    // Keyed so a row's swipe and entrance state stay with its set when another is removed.
+                    key(set.id) {
+                        val isNew = set.id !in shownSetIds
+                        SideEffect { shownSetIds += set.id }
+                        LoggedSetRow(
+                            set = set,
+                            previous = uiState.previousSets[set.setNumber],
+                            unit = unit,
+                            animateIn = isNew,
+                            valueWidth = valueWidth,
+                            onDelete = { onEvent(ActiveWorkoutUiEvent.OnDeleteSet(set)) }
+                        )
+                    }
+                }
+
+                ActiveSetRow(
+                    uiState = uiState,
+                    setNumber = currentSetNumber,
+                    previous = uiState.previousSets[currentSetNumber],
                     unit = unit,
-                    animateIn = isNew,
-                    onDelete = { onEvent(ActiveWorkoutUiEvent.OnDeleteSet(set)) }
+                    valueWidth = valueWidth,
+                    onEvent = onEvent
                 )
+
+                // Planned sets still ahead, so the lifter sees what's left of this exercise.
+                for (setNumber in (currentSetNumber + 1)..routineExercise.targetSets) {
+                    PendingSetRow(setNumber = setNumber, previous = uiState.previousSets[setNumber], unit = unit, valueWidth = valueWidth)
+                }
             }
-        }
-
-        ActiveSetRow(
-            uiState = uiState,
-            setNumber = currentSetNumber,
-            previous = uiState.previousSets[currentSetNumber],
-            unit = unit,
-            onEvent = onEvent
-        )
-
-        // Planned sets still ahead, so the lifter sees what's left of this exercise.
-        for (setNumber in (currentSetNumber + 1)..routineExercise.targetSets) {
-            PendingSetRow(setNumber = setNumber, previous = uiState.previousSets[setNumber], unit = unit)
         }
     }
 }
@@ -161,7 +185,7 @@ private fun TableRow(modifier: Modifier = Modifier, content: @Composable RowScop
             .fillMaxWidth()
             .padding(vertical = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(ColumnGap),
         content = content
     )
 }
@@ -252,6 +276,9 @@ private val MIN_HEADER_FONT = 9.dp
 /** "4 × 117.5 kg" — a set from another unit — may need a second line where the column is narrow. */
 private const val PREVIOUS_MAX_LINES = 2
 
+/** Gaps between the five columns of a row. */
+private const val COLUMN_GAPS = 4
+
 @Composable
 private fun SetNumberCell(label: String, highlighted: Boolean) {
     Box(modifier = Modifier.width(SetColumnWidth), contentAlignment = Alignment.Center) {
@@ -279,7 +306,14 @@ private fun SetNumberCell(label: String, highlighted: Boolean) {
  * now drops into place with a light bounce and a confirming vibration.
  */
 @Composable
-private fun LoggedSetRow(set: WorkoutSet, previous: WorkoutSet?, unit: WeightUnit, animateIn: Boolean, onDelete: () -> Unit) {
+private fun LoggedSetRow(
+    set: WorkoutSet,
+    previous: WorkoutSet?,
+    unit: WeightUnit,
+    animateIn: Boolean,
+    valueWidth: Dp,
+    onDelete: () -> Unit
+) {
     val haptic = LocalHapticFeedback.current
     var deleteRequested by remember { mutableStateOf(false) }
     val dismissState = rememberSwipeToDismissBoxState(positionalThreshold = { distance -> distance * 0.4f })
@@ -338,12 +372,12 @@ private fun LoggedSetRow(set: WorkoutSet, previous: WorkoutSet?, unit: WeightUni
             scaleY = scaleX
         }
     ) {
-        LoggedSetRowContent(set = set, previous = previous, unit = unit, onDelete = onDelete)
+        LoggedSetRowContent(set = set, previous = previous, unit = unit, valueWidth = valueWidth, onDelete = onDelete)
     }
 }
 
 @Composable
-private fun LoggedSetRowContent(set: WorkoutSet, previous: WorkoutSet?, unit: WeightUnit, onDelete: () -> Unit) {
+private fun LoggedSetRowContent(set: WorkoutSet, previous: WorkoutSet?, unit: WeightUnit, valueWidth: Dp, onDelete: () -> Unit) {
     TableRow(
         modifier = Modifier
             .clip(MaterialTheme.shapes.small)
@@ -363,7 +397,7 @@ private fun LoggedSetRowContent(set: WorkoutSet, previous: WorkoutSet?, unit: We
         ValueCell(
             text =
                 set.weightIn(setUnit)?.let { "${it.formatWeightNumber()}${if (setUnit != unit) " ${setUnit.label}" else ""}" } ?: "—",
-            modifier = Modifier.width(ValueColumnWidth),
+            modifier = Modifier.width(valueWidth),
             bold = true
         )
         val effortSuffix = when (val effort = set.effort) {
@@ -373,7 +407,7 @@ private fun LoggedSetRowContent(set: WorkoutSet, previous: WorkoutSet?, unit: We
         }
         ValueCell(
             text = (set.durationSecs?.let { "$it s" } ?: set.reps?.toString() ?: "—") + effortSuffix,
-            modifier = Modifier.width(ValueColumnWidth),
+            modifier = Modifier.width(valueWidth),
             bold = true
         )
         IconButton(onClick = onDelete, modifier = Modifier.size(ActionColumnWidth)) {
@@ -393,6 +427,7 @@ private fun ActiveSetRow(
     setNumber: Int,
     previous: WorkoutSet?,
     unit: WeightUnit,
+    valueWidth: Dp,
     onEvent: (ActiveWorkoutUiEvent) -> Unit
 ) {
     val hint = uiState.currentSetHint
@@ -415,12 +450,13 @@ private fun ActiveSetRow(
                 onValueChange = { onEvent(ActiveWorkoutUiEvent.OnWeightChange(it)) },
                 placeholder = hint.weightIn(unit)?.formatWeightNumber() ?: "0",
                 keyboardType = KeyboardType.Decimal,
-                width = ValueColumnWidth
+                width = valueWidth
             )
             if (uiState.isTimedInput) {
                 HoldTimerCell(
                     elapsedSeconds = uiState.workTimerElapsedSecs,
                     placeholderSeconds = hint.durationSecs,
+                    width = valueWidth,
                     isRunning = uiState.isWorkTimerRunning,
                     onToggle = { onEvent(ActiveWorkoutUiEvent.OnToggleWorkTimer) }
                 )
@@ -430,7 +466,7 @@ private fun ActiveSetRow(
                     onValueChange = { onEvent(ActiveWorkoutUiEvent.OnRepsChange(it)) },
                     placeholder = hint.reps?.toString() ?: "0",
                     keyboardType = KeyboardType.Number,
-                    width = ValueColumnWidth
+                    width = valueWidth
                 )
             }
             LogSetButton(enabled = !uiState.isLoggingSet, onLog = { onEvent(ActiveWorkoutUiEvent.OnLogSet) })
@@ -494,19 +530,21 @@ private fun EffortInputRow(scale: String, value: String, onValueChange: (String)
 }
 
 @Composable
-private fun PendingSetRow(setNumber: Int, previous: WorkoutSet?, unit: WeightUnit) {
+private fun PendingSetRow(setNumber: Int, previous: WorkoutSet?, unit: WeightUnit, valueWidth: Dp) {
     TableRow {
         SetNumberCell(label = setNumber.toString(), highlighted = false)
         ValueCell(previous.describe(unit), Modifier.weight(1f), dim = true, maxLines = PREVIOUS_MAX_LINES)
-        ValueCell("—", Modifier.width(ValueColumnWidth), dim = true)
-        ValueCell("—", Modifier.width(ValueColumnWidth), dim = true)
+        ValueCell("—", Modifier.width(valueWidth), dim = true)
+        ValueCell("—", Modifier.width(valueWidth), dim = true)
         Spacer(modifier = Modifier.width(ActionColumnWidth))
     }
 }
 
 @Composable
 private fun CompactNumberInput(value: String, onValueChange: (String) -> Unit, placeholder: String, keyboardType: KeyboardType, width: Dp) {
-    val textStyle = MaterialTheme.typography.bodyLarge.tabular().copy(
+    // In the narrowed columns of a small phone the body-large digits of "132.5" didn't fit.
+    val base = if (width < ValueColumnWidth) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge
+    val textStyle = base.tabular().copy(
         color = MaterialTheme.colorScheme.onSurface,
         fontWeight = FontWeight.SemiBold,
         textAlign = TextAlign.Center
@@ -542,10 +580,10 @@ private fun CompactNumberInput(value: String, onValueChange: (String) -> Unit, p
 }
 
 @Composable
-private fun HoldTimerCell(elapsedSeconds: Int, placeholderSeconds: Int?, isRunning: Boolean, onToggle: () -> Unit) {
+private fun HoldTimerCell(elapsedSeconds: Int, placeholderSeconds: Int?, width: Dp, isRunning: Boolean, onToggle: () -> Unit) {
     Row(
         modifier = Modifier
-            .width(ValueColumnWidth)
+            .width(width)
             .clip(MaterialTheme.shapes.small)
             .background(MaterialTheme.colorScheme.surface)
             .clickable(onClick = onToggle)
