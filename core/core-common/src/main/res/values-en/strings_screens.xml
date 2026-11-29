@@ -189,7 +189,7 @@
     <string name="profile_unit_kg">Kilograms (kg)</string>
     <string name="profile_unit_lb">Pounds (lb)</string>
     <string name="profile_your_data">Your data</string>
-    <string name="profile_your_data_hint">Export or import your routines, workouts and body weight as a JSON file you control. Importing never deletes anything.</string>
+    <string name="profile_your_data_hint">Export or import your routines, workouts and body weight as a JSON file you control. Importing never deletes anything. The file isn\'t encrypted: keep it somewhere safe and share it only with people you trust.</string>
     <string name="profile_export">Export</string>
     <string name="profile_import">Import</string>
     <string name="profile_processing">Processing…</string>

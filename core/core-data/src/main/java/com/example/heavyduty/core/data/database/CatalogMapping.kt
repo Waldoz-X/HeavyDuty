@@ -8,7 +8,14 @@ import com.google.gson.Gson
 // How the bundled catalog's entries (assets/exercises.json) become the exercise rows seeded on
 // first launch; SeedData reads the files and writes the rows.
 
-private const val RAW_BASE_URL = "https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/"
+/**
+ * Exercise images come from a third party's repository, pinned to one exact commit: a moving
+ * branch would let whatever is pushed there later show up in the app. Changing the commit needs a
+ * migration that rewrites the stored URLs (see MIGRATION_20_21).
+ */
+internal const val CATALOG_MEDIA_REPO = "https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/"
+internal const val CATALOG_MEDIA_COMMIT = "7455efae41b330c265e7cd4b78dfa848e7ce5ebd"
+private const val RAW_BASE_URL = "$CATALOG_MEDIA_REPO$CATALOG_MEDIA_COMMIT/"
 
 /** Primary muscle's share of an exercise's fractional credit; secondaries split the rest. */
 private const val PRIMARY_MUSCLE_WEIGHT = 0.6f

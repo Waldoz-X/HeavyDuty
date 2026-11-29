@@ -200,7 +200,7 @@
     <string name="profile_unit_kg">Kilos (kg)</string>
     <string name="profile_unit_lb">Libras (lb)</string>
     <string name="profile_your_data">Tus datos</string>
-    <string name="profile_your_data_hint">Exporta o importa tus rutinas, entrenamientos y peso corporal como un archivo JSON que tú controlas. Importar nunca borra nada existente.</string>
+    <string name="profile_your_data_hint">Exporta o importa tus rutinas, entrenamientos y peso corporal como un archivo JSON que tú controlas. Importar nunca borra nada existente. El archivo no está cifrado: guárdalo en un lugar seguro y compártelo solo con quien confíes.</string>
     <string name="profile_export">Exportar</string>
     <string name="profile_import">Importar</string>
     <string name="profile_processing">Procesando…</string>
