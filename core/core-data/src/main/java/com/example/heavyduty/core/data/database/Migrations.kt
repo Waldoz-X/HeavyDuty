@@ -80,4 +80,21 @@ val MIGRATION_19_20 = object : Migration(19, 20) {
     }
 }
 
-val ALL_MIGRATIONS = arrayOf(MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20)
+/**
+ * 20 → 21: catalog images pinned to one commit of their repository instead of its moving `main`
+ * branch. Only the catalog's own image addresses change; nothing the user wrote is touched.
+ */
+val MIGRATION_20_21 = object : Migration(20, 21) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        val moving = "${CATALOG_MEDIA_REPO}main/"
+        val pinned = "$CATALOG_MEDIA_REPO$CATALOG_MEDIA_COMMIT/"
+        for (column in listOf("imageUrl", "gifUrl")) {
+            db.execSQL(
+                "UPDATE `exercises` SET `$column` = ? || substr(`$column`, ?) WHERE substr(`$column`, 1, ?) = ?",
+                arrayOf<Any>(pinned, moving.length + 1, moving.length, moving)
+            )
+        }
+    }
+}
+
+val ALL_MIGRATIONS = arrayOf(MIGRATION_15_16, MIGRATION_16_17, MIGRATION_17_18, MIGRATION_18_19, MIGRATION_19_20, MIGRATION_20_21)

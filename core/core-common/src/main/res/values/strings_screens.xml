@@ -200,7 +200,7 @@
     <string name="profile_unit_kg">Kilos (kg)</string>
     <string name="profile_unit_lb">Libras (lb)</string>
     <string name="profile_your_data">Tus datos</string>
-    <string name="profile_your_data_hint">Exporta o importa tus rutinas, entrenamientos y peso corporal como un archivo JSON que tú controlas. Importar nunca borra nada existente.</string>
+    <string name="profile_your_data_hint">Exporta o importa tus rutinas, entrenamientos y peso corporal como un archivo JSON que tú controlas. Importar nunca borra nada existente. El archivo no está cifrado: guárdalo en un lugar seguro y compártelo solo con quien confíes.</string>
     <string name="profile_export">Exportar</string>
     <string name="profile_import">Importar</string>
     <string name="profile_processing">Procesando…</string>
@@ -209,4 +209,13 @@
     <string name="profile_tap_to_edit">Toca el lápiz para editar</string>
     <string name="profile_edit_name">Editar nombre</string>
     <string name="profile_app_version" translatable="false">HeavyDuty %1$s (%2$d)</string>
+    <!-- Update notice (spec 002) -->
+    <string name="update_available_title">Hay una versión nueva: %1$s</string>
+    <string name="update_download">Descargar</string>
+    <string name="update_later">Más tarde</string>
+    <string name="update_skip">Omitir esta versión</string>
+    <string name="update_check">Buscar actualización</string>
+    <string name="update_up_to_date">Tienes la última versión</string>
+    <string name="update_unavailable">No se pudo comprobar. Revisa tu conexión.</string>
+    <string name="update_no_browser">No se pudo abrir el navegador</string>
 </resources>

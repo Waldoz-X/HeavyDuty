@@ -6,7 +6,7 @@ App de Android para registrar tus entrenamientos de fuerza: rutinas, series, des
 
 ## Descargar
 
-**[⬇️ Descargar HeavyDuty.apk](https://github.com/Waldoz-X/HeavyDuty/releases/latest/download/HeavyDuty.apk)** — versión 0.2.1
+**[⬇️ Descargar HeavyDuty.apk](https://github.com/Waldoz-X/HeavyDuty/releases/latest/download/HeavyDuty.apk)** — versión 0.2.2
 
 El enlace siempre baja la versión más reciente. Todas las versiones y sus cambios están en [Releases](https://github.com/Waldoz-X/HeavyDuty/releases).
 
@@ -19,8 +19,18 @@ El enlace siempre baja la versión más reciente. Todas las versiones y sus camb
 
 ### Actualizar
 
-Descarga e instala el APK nuevo encima del anterior. No hace falta desinstalar, y tus datos se conservan.
+Descarga e instala el APK nuevo encima del anterior. No hace falta desinstalar, y tus datos se conservan. La app te avisa en Inicio cuando sale una versión nueva, y en **Perfil → Buscar actualización** puedes comprobarlo cuando quieras.
 
 ### Tus datos
 
 Todo se guarda solo en tu teléfono; la app no tiene cuentas ni servidor. Si vas a cambiar de teléfono o desinstalar, primero haz un respaldo en **Perfil → Tus datos → Exportar**.
+
+### Privacidad
+
+- **Qué guarda:** tus rutinas, entrenamientos, peso corporal y ajustes, solo en tu teléfono. No hay cuentas, servidor propio, anuncios ni analíticas.
+- **Conexiones que hace:**
+  - Las imágenes de los ejercicios se descargan de un repositorio público de GitHub ([exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset)), fijado a una versión concreta. GitHub ve tu IP, como con cualquier página web.
+  - Una vez al día, como mucho, consulta en GitHub si hay una versión nueva. La consulta es anónima: no envía nada tuyo.
+- **Health Connect (opcional):** solo si lo activas, la app escribe ahí tus entrenamientos y lee tu peso.
+- **Copia de seguridad de Android:** si la tienes activada en tu cuenta de Google, tus entrenamientos y ajustes entran en ella, cifrados con el bloqueo de pantalla de tu teléfono, y vuelven al pasar a un teléfono nuevo.
+- **Archivo exportado:** no está cifrado. Guárdalo en un lugar seguro y compártelo solo con quien confíes.

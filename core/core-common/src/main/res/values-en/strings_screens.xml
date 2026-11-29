@@ -189,7 +189,7 @@
     <string name="profile_unit_kg">Kilograms (kg)</string>
     <string name="profile_unit_lb">Pounds (lb)</string>
     <string name="profile_your_data">Your data</string>
-    <string name="profile_your_data_hint">Export or import your routines, workouts and body weight as a JSON file you control. Importing never deletes anything.</string>
+    <string name="profile_your_data_hint">Export or import your routines, workouts and body weight as a JSON file you control. Importing never deletes anything. The file isn\'t encrypted: keep it somewhere safe and share it only with people you trust.</string>
     <string name="profile_export">Export</string>
     <string name="profile_import">Import</string>
     <string name="profile_processing">Processing…</string>
@@ -197,4 +197,13 @@
     <string name="profile_add_name">Add your name</string>
     <string name="profile_tap_to_edit">Tap the pencil to edit</string>
     <string name="profile_edit_name">Edit name</string>
+    <!-- Update notice (spec 002) -->
+    <string name="update_available_title">A new version is out: %1$s</string>
+    <string name="update_download">Download</string>
+    <string name="update_later">Later</string>
+    <string name="update_skip">Skip this version</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_up_to_date">You\'re on the latest version</string>
+    <string name="update_unavailable">Couldn\'t check. Check your connection.</string>
+    <string name="update_no_browser">Couldn\'t open the browser</string>
 </resources>

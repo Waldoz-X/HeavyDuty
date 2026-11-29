@@ -34,8 +34,11 @@ class CatalogMappingTest {
         assertEquals("Barbell", entity.equipment)
         assertEquals("Túmbate en el banco.", entity.instructions)
         assertEquals("Lie on the bench.", entity.instructionsEn)
-        assertEquals("https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/images/0025.png", entity.imageUrl)
-        assertEquals("https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/gifs/0025.gif", entity.gifUrl)
+        assertEquals(
+            "https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/$CATALOG_MEDIA_COMMIT/images/0025.png",
+            entity.imageUrl
+        )
+        assertEquals("https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/$CATALOG_MEDIA_COMMIT/gifs/0025.gif", entity.gifUrl)
         assertEquals("""{"CHEST":0.6,"TRICEPS":0.2,"SHOULDERS":0.2}""", entity.muscleWeightsJson)
     }
 

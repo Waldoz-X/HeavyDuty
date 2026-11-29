@@ -127,6 +127,8 @@ private fun DashboardContent(uiState: DashboardUiState, onEvent: (DashboardUiEve
 
         Spacer(modifier = Modifier.height(24.dp))
 
+        UpdateNoticeCard(modifier = Modifier.fillMaxWidth())
+
         HomeCalendarCard(uiState = uiState, onEvent = onEvent, modifier = Modifier.fillMaxWidth())
 
         Spacer(modifier = Modifier.height(16.dp))

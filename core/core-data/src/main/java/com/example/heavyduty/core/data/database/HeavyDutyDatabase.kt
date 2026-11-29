@@ -28,7 +28,7 @@ import com.example.heavyduty.core.data.database.entity.WorkoutSetEntity
 
         BodyWeightEntity::class
     ],
-    version = 20,
+    version = 21,
     exportSchema = true
 )
 abstract class HeavyDutyDatabase : RoomDatabase() {

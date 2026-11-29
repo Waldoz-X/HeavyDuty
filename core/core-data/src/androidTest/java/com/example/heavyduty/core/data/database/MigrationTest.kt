@@ -229,6 +229,38 @@ class MigrationTest {
     }
 
     @Test
+    fun migrate20To21_pinsCatalogImagesAndLeavesEverythingElse() {
+        helper.createDatabase(TEST_DB, 20).apply {
+            val moving = "https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/main/"
+            execSQL(
+                """INSERT INTO exercises (id, name, description, instructions, imageUrl, gifUrl, muscleGroup,
+                   exerciseType, equipment, isCustom, weightUnit, muscleWeightsJson)
+                   VALUES (1, 'barbell bench press', '', '', '${moving}images/0001.jpg', '${moving}videos/0001.gif',
+                   'CHEST', 'STRENGTH', 'barbell', 0, 'KG', '')"""
+            )
+            execSQL(
+                """INSERT INTO exercises (id, name, description, instructions, imageUrl, gifUrl, muscleGroup,
+                   exerciseType, equipment, isCustom, weightUnit, muscleWeightsJson)
+                   VALUES (2, 'Mi press raro', '', '', 'https://example.com/main/mine.jpg', '', 'CHEST', 'STRENGTH', '', 1, 'LB', '')"""
+            )
+            close()
+        }
+
+        val db = helper.runMigrationsAndValidate(TEST_DB, 21, true, MIGRATION_20_21)
+
+        val pinned = "https://raw.githubusercontent.com/hasaneyldrm/exercises-dataset/$CATALOG_MEDIA_COMMIT/"
+        db.query("SELECT imageUrl, gifUrl FROM exercises ORDER BY id").use {
+            it.moveToFirst()
+            assertEquals("${pinned}images/0001.jpg", it.getString(0))
+            assertEquals("${pinned}videos/0001.gif", it.getString(1))
+            it.moveToNext()
+            assertEquals("https://example.com/main/mine.jpg", it.getString(0))
+            assertEquals("", it.getString(1))
+        }
+        db.close()
+    }
+
+    @Test
     fun englishInstructions_matchEachRowEvenWhenNamesRepeat() = runTest {
         val database = Room.inMemoryDatabaseBuilder(context, HeavyDutyDatabase::class.java).build()
         try {
