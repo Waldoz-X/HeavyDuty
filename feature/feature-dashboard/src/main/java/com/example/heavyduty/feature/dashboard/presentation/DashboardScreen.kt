@@ -4,18 +4,23 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.DirectionsRun
@@ -222,8 +227,9 @@ private fun WelcomeHeader(name: String) {
 /** Workouts and minutes trained this week. */
 @Composable
 private fun QuickStatsRow(uiState: DashboardUiState) {
+    // Same height for both cards, the taller one's when a large font makes one grow.
     Row(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         // Workouts this week
@@ -232,7 +238,7 @@ private fun QuickStatsRow(uiState: DashboardUiState) {
             value = "${uiState.weeklyWorkoutsCount}",
             subtitle = stringResource(R.string.dashboard_workouts),
             icon = Icons.Default.FitnessCenter,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f).fillMaxHeight()
         )
 
         // Time trained this week
@@ -242,7 +248,7 @@ private fun QuickStatsRow(uiState: DashboardUiState) {
             value = "$minutes",
             subtitle = stringResource(R.string.dashboard_minutes),
             icon = Icons.Default.Timer,
-            modifier = Modifier.weight(1f)
+            modifier = Modifier.weight(1f).fillMaxHeight()
         )
     }
 }
@@ -619,8 +625,9 @@ private fun StatCard(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     modifier: Modifier = Modifier
 ) {
+    // At least 140 dp, more if a large font needs it: a fixed height cut "Entrenamientos" off.
     Surface(
-        modifier = modifier.height(140.dp),
+        modifier = modifier.heightIn(min = 140.dp),
         shape = RoundedCornerShape(24.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
         tonalElevation = 1.dp
@@ -655,12 +662,17 @@ private fun StatCard(
                     style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Text(
+                // One word, so it shrinks to fit rather than breaking into "Entrenamien-tos".
+                val subtitleStyle = MaterialTheme.typography.bodyMedium
+                BasicText(
                     text = subtitle,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                    style = subtitleStyle.copy(color = MaterialTheme.colorScheme.onSurfaceVariant),
+                    maxLines = 1,
+                    autoSize = TextAutoSize.StepBased(minFontSize = MIN_SUBTITLE_FONT, maxFontSize = subtitleStyle.fontSize)
                 )
             }
         }
     }
 }
+
+private val MIN_SUBTITLE_FONT = 10.sp
