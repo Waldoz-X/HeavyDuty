@@ -9,6 +9,7 @@ import com.example.heavyduty.core.data.repository.TrainingHistoryRepositoryImpl
 import com.example.heavyduty.core.data.repository.TrainingStatsRepositoryImpl
 import com.example.heavyduty.core.data.repository.UserPreferencesRepositoryImpl
 import com.example.heavyduty.core.data.repository.WorkoutRepositoryImpl
+import com.example.heavyduty.core.data.update.GitHubUpdateRepository
 import com.example.heavyduty.core.domain.repository.BackupRepository
 import com.example.heavyduty.core.domain.repository.BodyWeightRepository
 import com.example.heavyduty.core.domain.repository.CalendarRepository
@@ -16,6 +17,7 @@ import com.example.heavyduty.core.domain.repository.ExerciseRepository
 import com.example.heavyduty.core.domain.repository.RoutineRepository
 import com.example.heavyduty.core.domain.repository.TrainingHistoryRepository
 import com.example.heavyduty.core.domain.repository.TrainingStatsRepository
+import com.example.heavyduty.core.domain.repository.UpdateRepository
 import com.example.heavyduty.core.domain.repository.UserPreferencesRepository
 import com.example.heavyduty.core.domain.repository.WorkoutRepository
 import dagger.Binds
@@ -48,6 +50,9 @@ abstract class RepositoryModule {
     @Binds
     @Singleton
     abstract fun bindTrainingStatsRepository(impl: TrainingStatsRepositoryImpl): TrainingStatsRepository
+
+    @Binds
+    abstract fun bindUpdateRepository(impl: GitHubUpdateRepository): UpdateRepository
 
     @Binds
     @Singleton

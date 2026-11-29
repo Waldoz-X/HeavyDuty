@@ -1,5 +1,7 @@
 package com.example.heavyduty.core.testing
 
+import com.example.heavyduty.core.domain.model.AppRelease
+import com.example.heavyduty.core.domain.model.AppVersion
 import com.example.heavyduty.core.domain.model.BodyWeightEntry
 import com.example.heavyduty.core.domain.model.CalendarEntry
 import com.example.heavyduty.core.domain.model.CalendarViewMode
@@ -7,11 +9,13 @@ import com.example.heavyduty.core.domain.model.DatePlanChange
 import com.example.heavyduty.core.domain.model.DatePlanChangeKind
 import com.example.heavyduty.core.domain.model.Exercise
 import com.example.heavyduty.core.domain.model.ExerciseType
+import com.example.heavyduty.core.domain.model.InstalledApp
 import com.example.heavyduty.core.domain.model.MuscleGroup
 import com.example.heavyduty.core.domain.model.ReminderSettings
 import com.example.heavyduty.core.domain.model.Routine
 import com.example.heavyduty.core.domain.model.RoutineExercise
 import com.example.heavyduty.core.domain.model.ThemeMode
+import com.example.heavyduty.core.domain.model.UpdateNoticeState
 import com.example.heavyduty.core.domain.model.WeightUnit
 import com.example.heavyduty.core.domain.model.WorkoutSession
 import com.example.heavyduty.core.domain.model.WorkoutSet
@@ -22,6 +26,7 @@ import com.example.heavyduty.core.domain.repository.ExerciseRepository
 import com.example.heavyduty.core.domain.repository.RoutineRepository
 import com.example.heavyduty.core.domain.repository.TrainingHistoryRepository
 import com.example.heavyduty.core.domain.repository.TrainingStatsFromHistory
+import com.example.heavyduty.core.domain.repository.UpdateRepository
 import com.example.heavyduty.core.domain.repository.UserPreferencesRepository
 import com.example.heavyduty.core.domain.repository.WorkoutRepository
 import java.time.LocalDate
@@ -282,5 +287,28 @@ class FakeUserPreferencesRepository(goalWeightKg: Float? = null) : UserPreferenc
 
     override suspend fun setThemeMode(mode: ThemeMode) {
         themeMode.value = mode
+    }
+}
+
+/** Releases as a test sets them: [latest] is what "GitHub" answers right now (null = can't check). */
+class FakeUpdateRepository(
+    var latest: AppRelease? = null,
+    var installed: InstalledApp =
+        InstalledApp(AppVersion(0, 2, 1), isDebugBuild = false),
+    var state: UpdateNoticeState = UpdateNoticeState()
+) : UpdateRepository {
+    var requests = 0
+
+    override suspend fun latestRelease(): AppRelease? {
+        requests++
+        return latest
+    }
+
+    override fun installedApp() = installed
+
+    override fun noticeState() = state
+
+    override fun saveNoticeState(state: UpdateNoticeState) {
+        this.state = state
     }
 }

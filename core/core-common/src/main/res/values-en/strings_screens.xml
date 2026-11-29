@@ -197,4 +197,13 @@
     <string name="profile_add_name">Add your name</string>
     <string name="profile_tap_to_edit">Tap the pencil to edit</string>
     <string name="profile_edit_name">Edit name</string>
+    <!-- Update notice (spec 002) -->
+    <string name="update_available_title">A new version is out: %1$s</string>
+    <string name="update_download">Download</string>
+    <string name="update_later">Later</string>
+    <string name="update_skip">Skip this version</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_up_to_date">You\'re on the latest version</string>
+    <string name="update_unavailable">Couldn\'t check. Check your connection.</string>
+    <string name="update_no_browser">Couldn\'t open the browser</string>
 </resources>
