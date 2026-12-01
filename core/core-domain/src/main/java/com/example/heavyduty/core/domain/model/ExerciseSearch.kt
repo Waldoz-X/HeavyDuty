@@ -22,12 +22,22 @@ fun List<Exercise>.searchExercises(query: String): List<Exercise> {
     }.sortedWith(
         compareBy<Pair<Exercise, Int>>(
             { it.second },
+            { if (it.first.isNamedExactly(terms)) 0 else 1 },
             { if (it.first.startsWithFirstWord(terms)) 0 else 1 },
             { it.first.equipmentTier() },
             { it.first.displayName.length }
         )
             .thenBy(collator) { it.first.displayName }
     ).map { it.first }
+}
+
+/**
+ * The name is just what was typed ("flexiones" → "Flexión"): first, before variants that also
+ * start with it — by equipment alone "Flexión profunda" (dumbbells) came before plain "Flexión".
+ */
+private fun Exercise.isNamedExactly(terms: List<Set<String>>): Boolean {
+    val words = normalize(displayName).split(' ').filter { it.isNotBlank() && it !in STOPWORDS }
+    return words.size == terms.size && words.zip(terms).all { (word, alternatives) -> word in alternatives }
 }
 
 /** "Sentadilla con barra" before "Envión en sentadilla" when the search starts with "sentadilla". */
@@ -59,7 +69,9 @@ internal fun parseQuery(query: String): List<Set<String>> {
     PHRASES.forEach { (phrase, english) -> text = text.replace(" $phrase ", " $english ") }
     return text.split(' ')
         .filter { it.isNotBlank() && it !in STOPWORDS }
-        .map { word -> setOf(word) + SYNONYMS[word].orEmpty() + SYNONYMS[word.singular()].orEmpty() }
+        // The singular itself too: "dominadas" matched the plain "Dominada" only through its
+        // English name, so it ranked below every variant literally named "Dominadas …".
+        .map { word -> setOf(word, word.singular()) + SYNONYMS[word].orEmpty() + SYNONYMS[word.singular()].orEmpty() }
 }
 
 internal fun normalize(text: String): String = Normalizer.normalize(text.lowercase(Locale.ROOT), Normalizer.Form.NFD)

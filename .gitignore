@@ -75,3 +75,4 @@ graphify-out/
 keystore.properties
 *.jks
 *.keystore
+__pycache__/
