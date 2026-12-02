@@ -1,9 +1,22 @@
 package com.example.heavyduty.core.domain.model
 
+import java.util.Locale
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Test
 
 class ExerciseSearchTest {
+
+    // The ranking is by the displayed name, which is Spanish only when the app is: pinned, so the
+    // tests don't depend on the computer's language (CI runs in English).
+    private val defaultLocale = Locale.getDefault()
+
+    @Before
+    fun spanish() = Locale.setDefault(Locale.forLanguageTag("es"))
+
+    @After
+    fun restore() = Locale.setDefault(defaultLocale)
 
     private val benchPress = exercise(1, "barbell bench press", MuscleGroup.CHEST, "barbell")
     private val inclineDumbbell = exercise(2, "dumbbell incline bench press", MuscleGroup.CHEST, "dumbbell")
