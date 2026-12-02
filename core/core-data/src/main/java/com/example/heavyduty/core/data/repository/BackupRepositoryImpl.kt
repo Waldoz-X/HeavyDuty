@@ -32,7 +32,11 @@ class BackupRepositoryImpl @Inject constructor(
 
     private val gson = Gson()
 
-    override suspend fun exportSnapshot(): String {
+    // Every table read inside one transaction: a set logged while the (automatic) backup runs
+    // can't land in the sessions but not the sets — the file is the data at one moment.
+    override suspend fun exportSnapshot(): String = gson.toJson(database.withTransaction { readSnapshot() })
+
+    private suspend fun readSnapshot(): BackupSnapshotDto {
         val exercises = exerciseDao.getAllExercises().first()
         // Catalog exercises are keyed by their original English name: it never changes, while
         // the displayed (Spanish) name may be re-translated in a later version.
@@ -40,7 +44,7 @@ class BackupRepositoryImpl @Inject constructor(
 
         val setsBySessionId = workoutDao.getAllLoggedSets().first().groupBy { it.sessionId }
         val (weeklyPlan, dateChanges) = calendarBackup.export()
-        val snapshot = BackupSnapshotDto(
+        return BackupSnapshotDto(
             customExercises = exercises.filter { it.isCustom }.map { it.toDto() },
             routines = routineDao.getAllRoutines().first().map { it.toDto() },
             sessions = workoutDao.getAllSessions().first().map { it.toDto(setsBySessionId[it.id].orEmpty(), exerciseNameById) },
@@ -48,7 +52,6 @@ class BackupRepositoryImpl @Inject constructor(
             weeklyPlan = weeklyPlan,
             dateChanges = dateChanges
         )
-        return gson.toJson(snapshot)
     }
 
     // Whatever the parser throws on a file that isn't a backup becomes the one error the

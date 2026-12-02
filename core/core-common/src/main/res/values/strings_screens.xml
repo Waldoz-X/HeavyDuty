@@ -218,4 +218,26 @@
     <string name="update_up_to_date">Tienes la última versión</string>
     <string name="update_unavailable">No se pudo comprobar. Revisa tu conexión.</string>
     <string name="update_no_browser">No se pudo abrir el navegador</string>
+    <!-- Automatic backup (spec 003) -->
+    <string name="auto_backup_title">Copia automática</string>
+    <string name="auto_backup_hint">Guarda sola una copia semanal de tus datos en una carpeta que elijas (por ejemplo una que se sincronice con Drive). Se restaura con Importar.</string>
+    <string name="auto_backup_enable">Activar copia automática</string>
+    <string name="auto_backup_folder">Carpeta: %1$s</string>
+    <string name="auto_backup_last">Última copia: %1$s</string>
+    <string name="auto_backup_none">Aún sin copias</string>
+    <string name="auto_backup_failed">La última copia falló: %1$s</string>
+    <string name="auto_backup_reason_folder_missing">la carpeta ya no existe</string>
+    <string name="auto_backup_reason_no_permission">la app perdió el permiso sobre la carpeta</string>
+    <string name="auto_backup_reason_no_space">no hay espacio</string>
+    <string name="auto_backup_reason_other">error inesperado</string>
+    <string name="auto_backup_now">Hacer copia ahora</string>
+    <string name="auto_backup_change">Cambiar carpeta</string>
+    <string name="auto_backup_disable">Desactivar</string>
+    <string name="auto_backup_choose">Elegir carpeta</string>
+    <string name="auto_backup_unencrypted">El archivo no está cifrado: guárdalo en un lugar seguro.</string>
+    <string name="auto_backup_notice_failed">La copia automática falló</string>
+    <string name="auto_backup_suggest">Protege tus entrenamientos: activa la copia automática semanal.</string>
+    <string name="auto_backup_suggest_enable">Activar</string>
+    <string name="auto_backup_not_now">Ahora no</string>
+    <string name="auto_backup_close">Cerrar</string>
 </resources>

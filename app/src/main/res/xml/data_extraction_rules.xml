@@ -2,7 +2,8 @@
 <!--
     What Android's own backup (Google account, Android 12+) and phone-to-phone transfer carry:
     the workouts database and the settings, so a new phone gets them back. Left out: the rest
-    timer's in-progress state and the update notice's memory (they belong to this phone), and
+    timer's in-progress state, the update notice's memory and the automatic backup's folder
+    (they belong to this phone), and
     caches (never backed up). Cloud backup only runs when it's end-to-end encrypted with the
     phone's screen lock.
 -->
@@ -10,9 +11,11 @@
     <cloud-backup disableIfNoEncryptionCapabilities="true">
         <include domain="database" path="." />
         <include domain="file" path="datastore/" />
+        <exclude domain="file" path="datastore/auto_backup.preferences_pb" />
     </cloud-backup>
     <device-transfer>
         <include domain="database" path="." />
         <include domain="file" path="datastore/" />
+        <exclude domain="file" path="datastore/auto_backup.preferences_pb" />
     </device-transfer>
 </data-extraction-rules>

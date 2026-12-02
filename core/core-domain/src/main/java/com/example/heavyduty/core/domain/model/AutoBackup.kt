@@ -99,6 +99,34 @@ suspend fun runAutoBackup(
     }
 }
 
+/**
+ * Turns the backup on with [folderUri] (or moves it there): keeps access to the folder, drops the
+ * old one, starts the daily check and makes the first copy right away. Throws
+ * BackupFolderException when the folder can't be used — then nothing changes.
+ */
+suspend fun enableAutoBackup(
+    folderUri: String,
+    backup: BackupRepository,
+    folder: BackupFolder,
+    autoBackups: AutoBackupRepository,
+    clock: Clock,
+    zone: ZoneId
+): AutoBackupResult {
+    val name = folder.adopt(folderUri)
+    val previous = autoBackups.state.first().folderUri
+    if (previous != null && previous != folderUri) folder.release(previous)
+    autoBackups.update { it.copy(folderUri = folderUri, folderName = name, lastFailure = null, failureNoticeDismissed = false) }
+    autoBackups.scheduleChecks(enabled = true)
+    return runAutoBackup(backup, folder, autoBackups, clock, zone, force = true)
+}
+
+/** Turns the backup off: no more copies; the ones already made stay where they are. */
+suspend fun disableAutoBackup(folder: BackupFolder, autoBackups: AutoBackupRepository) {
+    autoBackups.state.first().folderUri?.let { folder.release(it) }
+    autoBackups.update { it.copy(folderUri = null, folderName = null, lastFailure = null, failureNoticeDismissed = false) }
+    autoBackups.scheduleChecks(enabled = false)
+}
+
 /** The copy is already safe; a cleanup that fails just leaves an extra old file until next time. */
 private suspend fun pruneOldCopies(folder: BackupFolder, folderUri: String) {
     try {

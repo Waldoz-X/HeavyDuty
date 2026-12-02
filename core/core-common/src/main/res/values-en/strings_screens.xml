@@ -206,4 +206,26 @@
     <string name="update_up_to_date">You\'re on the latest version</string>
     <string name="update_unavailable">Couldn\'t check. Check your connection.</string>
     <string name="update_no_browser">Couldn\'t open the browser</string>
+    <!-- Automatic backup (spec 003) -->
+    <string name="auto_backup_title">Automatic backup</string>
+    <string name="auto_backup_hint">Saves a weekly copy of your data on its own, in a folder you choose (for example one that syncs with Drive). Restore it with Import.</string>
+    <string name="auto_backup_enable">Turn on automatic backup</string>
+    <string name="auto_backup_folder">Folder: %1$s</string>
+    <string name="auto_backup_last">Last copy: %1$s</string>
+    <string name="auto_backup_none">No copies yet</string>
+    <string name="auto_backup_failed">The last copy failed: %1$s</string>
+    <string name="auto_backup_reason_folder_missing">the folder no longer exists</string>
+    <string name="auto_backup_reason_no_permission">the app lost access to the folder</string>
+    <string name="auto_backup_reason_no_space">there\'s no space</string>
+    <string name="auto_backup_reason_other">unexpected error</string>
+    <string name="auto_backup_now">Back up now</string>
+    <string name="auto_backup_change">Change folder</string>
+    <string name="auto_backup_disable">Turn off</string>
+    <string name="auto_backup_choose">Choose folder</string>
+    <string name="auto_backup_unencrypted">The file isn\'t encrypted: keep it somewhere safe.</string>
+    <string name="auto_backup_notice_failed">The automatic backup failed</string>
+    <string name="auto_backup_suggest">Protect your workouts: turn on the weekly automatic backup.</string>
+    <string name="auto_backup_suggest_enable">Turn on</string>
+    <string name="auto_backup_not_now">Not now</string>
+    <string name="auto_backup_close">Close</string>
 </resources>
