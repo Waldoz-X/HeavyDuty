@@ -59,6 +59,9 @@ dependencies {
     // DataStore
     implementation(libs.androidx.datastore.preferences)
 
+    // WorkManager: the weekly automatic backup
+    implementation(libs.androidx.work.runtime)
+
     // Health Connect
     implementation(libs.health.connect.client)
 
