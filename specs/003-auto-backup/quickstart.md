@@ -25,3 +25,19 @@ mismos totales (SC-003).
 5. Restaurar: app debug limpia → Importar el último archivo → mismos totales.
 6. Con 3 entrenamientos y la copia apagada: sugerencia en Inicio; "Ahora no" la oculta para siempre.
 7. Inglés y letra 1.3 en la sección de Perfil.
+
+## Resultado en emulador (2026-12-02)
+
+- Inicio con 77 entrenamientos: sugerencia "Protege tus entrenamientos…"; "Activar" → selector →
+  carpeta nueva en Descargas → copia al momento.
+- Hallado y arreglado: activar escribía dos copias en el mismo segundo (el trabajo periódico corre
+  al encolarse). Ahora una copia a la vez (bloqueo), primera comprobación diaria a las 24 h y los
+  duplicados renombrados " (1)" también se limpian. Repetido: una sola copia.
+- "Hacer copia ahora" ×6 con `mis-notas.txt` en la carpeta: quedan 5 copias y la nota intacta.
+- Carpeta borrada → "La última copia falló: la carpeta ya no existe" en Perfil e Inicio; "Elegir
+  carpeta" desde Inicio → copia nueva y el aviso desaparece.
+- Trabajo programado en JobScheduler: AutoBackupWorker, BATTERY_NOT_LOW, primera ejecución en ~24 h.
+  WorkManager no deja forzar un periódico antes de su hora, así que la ejecución periódica real no se
+  observó; su lógica es `runAutoBackup`, cubierta por pruebas.
+- Instrumentada: una copia automática se importa en otra instalación con los mismos totales; export
+  dentro de una transacción sin bloqueos (15/15).

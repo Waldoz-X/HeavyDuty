@@ -26,7 +26,8 @@ class AutoBackupTest {
         assertEquals("HeavyDuty-respaldo-2026-12-01-093015.json", name)
         assertTrue(isAutoBackupFile(name))
         assertFalse(isAutoBackupFile("heavyduty_backup_2026-12-01.json"))
-        assertFalse(isAutoBackupFile("HeavyDuty-respaldo-2026-12-01-093015 (1).json"))
+        assertTrue(isAutoBackupFile("HeavyDuty-respaldo-2026-12-01-093015 (1).json"))
+        assertFalse(isAutoBackupFile("HeavyDuty-respaldo-2026-12-01-093015 copia.json"))
         assertFalse(isAutoBackupFile("mis-notas.txt"))
     }
 

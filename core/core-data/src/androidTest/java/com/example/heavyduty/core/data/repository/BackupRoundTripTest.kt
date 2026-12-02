@@ -11,9 +11,17 @@ import com.example.heavyduty.core.data.database.entity.RoutineEntity
 import com.example.heavyduty.core.data.database.entity.RoutineExerciseEntity
 import com.example.heavyduty.core.data.database.entity.WorkoutSessionEntity
 import com.example.heavyduty.core.data.database.entity.WorkoutSetEntity
+import com.example.heavyduty.core.domain.model.AutoBackupResult
+import com.example.heavyduty.core.domain.model.AutoBackupState
 import com.example.heavyduty.core.domain.model.Clock
+import com.example.heavyduty.core.domain.model.runAutoBackup
+import com.example.heavyduty.core.domain.repository.AutoBackupRepository
+import com.example.heavyduty.core.domain.repository.BackupFolder
 import java.time.LocalDate
+import java.time.ZoneId
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -298,5 +306,56 @@ class BackupRoundTripTest {
         assertTrue("deleting it must fail", deletion.isFailure)
         assertEquals(1, source.workoutDao().getAllLoggedSets().first().size)
         assertEquals(1, source.routineDao().getAllRoutines().first().single().routineExercises.size)
+    }
+
+    /** The automatic backup's file (spec 003, SC-003) restores like an exported one. */
+    @Test
+    fun automaticCopy_restoresOnAnotherInstall() = runTest {
+        val custom = source.exerciseDao().insertExercise(
+            ExerciseEntity(name = "Mi press raro", muscleGroup = "CHEST", exerciseType = "STRENGTH", isCustom = true)
+        )
+        source.routineDao().insertRoutine(RoutineEntity(name = "Torso"))
+        val sessionId = source.workoutDao().insertSession(
+            WorkoutSessionEntity(sessionName = "Torso", startTime = 1_000, endTime = 5_000, totalDurationSecs = 4, status = "COMPLETED")
+        )
+        source.workoutDao().insertSet(
+            WorkoutSetEntity(
+                sessionId = sessionId,
+                exerciseId = custom,
+                setNumber = 1,
+                reps = 8,
+                weight = 62.5f,
+                isCompleted = true,
+                completedAt = 2_000
+            )
+        )
+        source.bodyWeightDao().insertEntry(BodyWeightEntity(weightKg = 82.35f, loggedAt = 1_000))
+        val files = linkedMapOf<String, String>()
+        val folder = object : BackupFolder {
+            override suspend fun adopt(folderUri: String) = "Respaldos"
+            override suspend fun release(folderUri: String) = Unit
+            override suspend fun list(folderUri: String) = files.keys.toList()
+            override suspend fun write(folderUri: String, name: String, content: String) {
+                files[name] = content
+            }
+            override suspend fun delete(folderUri: String, name: String) {
+                files -= name
+            }
+        }
+        val state = object : AutoBackupRepository {
+            override val state = MutableStateFlow(AutoBackupState(folderUri = "content://tree/Respaldos"))
+            override suspend fun update(change: (AutoBackupState) -> AutoBackupState) = state.update(change)
+            override fun scheduleChecks(enabled: Boolean) = Unit
+        }
+
+        val saved = runAutoBackup(source.backups(), folder, state, Clock.System, ZoneId.systemDefault(), force = false)
+
+        assertTrue(saved is AutoBackupResult.Saved)
+        val result = target.backups().importSnapshot(files.values.single())
+        assertEquals(1, result.customExercisesImported)
+        assertEquals(1, result.routinesImported)
+        assertEquals(1, result.sessionsImported)
+        assertEquals(1, result.bodyWeightEntriesImported)
+        assertEquals(62.5f, target.workoutDao().getAllLoggedSets().first().single().weight)
     }
 }

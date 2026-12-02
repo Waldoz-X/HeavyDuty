@@ -31,9 +31,9 @@ class HeavyDutyApp : Application() {
         defaultToSpanish()
         // A force-stop or reinstall drops the alarm; opening the app sets it again.
         appScope.launch { reminderScheduler.schedule(userPreferences.trainingReminder.first()) }
-        // The daily backup check survives restarts on its own; this only restores it if the
-        // app's data was cleared of its schedule (it's kept when already there).
-        appScope.launch { autoBackups.scheduleChecks(autoBackups.state.first().isEnabled) }
+        // The daily backup check survives restarts on its own; this only puts it back if it went
+        // missing (an existing one is kept). Off means nothing to do: turning it off cancels it.
+        appScope.launch { if (autoBackups.state.first().isEnabled) autoBackups.scheduleChecks(enabled = true) }
     }
 
     /**

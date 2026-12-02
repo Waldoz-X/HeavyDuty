@@ -7,6 +7,8 @@ import java.time.Instant
 import java.time.LocalDateTime
 import java.time.ZoneId
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * The automatic backup's memory on this phone: the folder the user chose (none = off), the last
@@ -56,7 +58,10 @@ fun backupFileName(at: LocalDateTime): String = "%s%04d-%02d-%02d-%02d%02d%02d.j
     at.second
 )
 
-/** Only names exactly like [backupFileName]'s count as ours; anything else in the folder is the user's. */
+/**
+ * Only names like [backupFileName]'s count as ours — also with the " (1)" a folder adds to a name
+ * that's taken, so such a copy is cleaned up too. Anything else in the folder is the user's.
+ */
 fun isAutoBackupFile(name: String): Boolean = BACKUP_FILE.matches(name)
 
 /** Our copies beyond the [keep] newest — the only files the cleanup ever removes. */
@@ -82,13 +87,14 @@ suspend fun runAutoBackup(
     clock: Clock,
     zone: ZoneId,
     force: Boolean
-): AutoBackupResult {
+): AutoBackupResult = oneAtATime.withLock {
+    // Read inside the lock: a run that waited behind another sees the copy it just made.
     val state = autoBackups.state.first()
-    val folderUri = state.folderUri ?: return AutoBackupResult.NotDue
+    val folderUri = state.folderUri ?: return@withLock AutoBackupResult.NotDue
     val now = clock.nowMillis()
-    if (!force && !isBackupDue(now, state)) return AutoBackupResult.NotDue
+    if (!force && !isBackupDue(now, state)) return@withLock AutoBackupResult.NotDue
     val name = backupFileName(LocalDateTime.ofInstant(Instant.ofEpochMilli(now), zone))
-    return try {
+    try {
         folder.write(folderUri, name, backup.exportSnapshot())
         autoBackups.update { it.copy(lastSuccessAt = now, lastFailure = null, failureNoticeDismissed = false) }
         pruneOldCopies(folder, folderUri)
@@ -138,7 +144,13 @@ private suspend fun pruneOldCopies(folder: BackupFolder, folderUri: String) {
 
 const val BACKUPS_KEPT = 5
 private const val BACKUP_PREFIX = "HeavyDuty-respaldo-"
-private val BACKUP_FILE = Regex("""HeavyDuty-respaldo-\d{4}-\d{2}-\d{2}-\d{6}\.json""")
+private val BACKUP_FILE = Regex("""HeavyDuty-respaldo-\d{4}-\d{2}-\d{2}-\d{6}( \(\d+\))?\.json""")
+
+/**
+ * One copy at a time in the app: turning the backup on and the daily check starting together
+ * wrote two copies in the same second.
+ */
+private val oneAtATime = Mutex()
 private const val SUGGEST_AFTER_WORKOUTS = 3
 private const val DAYS_BETWEEN_COPIES = 7L
 private const val MS_PER_DAY = 86_400_000L

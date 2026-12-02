@@ -52,7 +52,10 @@ interface AutoBackupDependencies {
 class AutoBackupSchedule @Inject constructor(@param:ApplicationContext private val context: Context) {
 
     fun start() {
+        // The first check a day from now: turning the backup on already made a copy, and a
+        // periodic job otherwise runs at once, racing it.
         val request = PeriodicWorkRequestBuilder<AutoBackupWorker>(1, TimeUnit.DAYS)
+            .setInitialDelay(1, TimeUnit.DAYS)
             .setConstraints(Constraints.Builder().setRequiresBatteryNotLow(true).build())
             .build()
         WorkManager.getInstance(context).enqueueUniquePeriodicWork(WORK_NAME, ExistingPeriodicWorkPolicy.KEEP, request)

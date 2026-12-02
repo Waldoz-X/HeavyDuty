@@ -6,6 +6,9 @@ import com.example.heavyduty.core.domain.repository.BackupImportResult
 import com.example.heavyduty.core.domain.repository.BackupRepository
 import java.time.LocalDateTime
 import java.time.ZoneOffset
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
@@ -105,5 +108,17 @@ class RunAutoBackupTest {
         assertEquals(BACKUPS_KEPT, folder.files.keys.count(::isAutoBackupFile))
         assertEquals("hola", folder.files["mis-notas.txt"])
         assertTrue("HeavyDuty-respaldo-2026-12-01-093015.json" in folder.files)
+    }
+
+    @Test
+    fun twoRunsAtOnceMakeOneCopy() {
+        runBlocking {
+            listOf(
+                async(Dispatchers.Default) { runAutoBackup(backups, folder, state, clock, ZoneOffset.UTC, force = false) },
+                async(Dispatchers.Default) { runAutoBackup(backups, folder, state, clock, ZoneOffset.UTC, force = false) }
+            ).awaitAll()
+        }
+
+        assertEquals(1, folder.files.size)
     }
 }
