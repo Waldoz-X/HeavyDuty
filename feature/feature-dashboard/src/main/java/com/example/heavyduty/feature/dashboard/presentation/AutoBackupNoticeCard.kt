@@ -19,11 +19,12 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.heavyduty.core.common.R
+import com.example.heavyduty.core.domain.model.BackupAttention
 import com.example.heavyduty.core.ui.components.HdCard
 import com.example.heavyduty.core.ui.components.HdTextButton
 import com.example.heavyduty.core.ui.labelResId
 
-/** A failed backup or the one-time suggestion, under the greeting; no room taken otherwise. */
+/** A failed or overdue backup, or the one-time suggestion, under the greeting; no room taken otherwise. */
 @Composable
 internal fun AutoBackupNoticeCard(modifier: Modifier = Modifier, viewModel: AutoBackupNoticeViewModel = hiltViewModel()) {
     val notice by viewModel.notice.collectAsStateWithLifecycle()
@@ -33,55 +34,73 @@ internal fun AutoBackupNoticeCard(modifier: Modifier = Modifier, viewModel: Auto
     notice?.let {
         AutoBackupNoticeContent(
             notice = it,
-            onPickFolder = { pickFolder.launch(null) },
-            onClose = { viewModel.onCloseFailure() },
-            onNotNow = { viewModel.onNotNow() },
+            actions = AutoBackupNoticeActions(
+                pickFolder = { pickFolder.launch(null) },
+                backupNow = { viewModel.onBackupNow() },
+                close = { viewModel.onCloseProblem() },
+                notNow = { viewModel.onNotNow() }
+            ),
             modifier = modifier
         )
     }
 }
 
+/** What the card's buttons do. */
+internal class AutoBackupNoticeActions(val pickFolder: () -> Unit, val backupNow: () -> Unit, val close: () -> Unit, val notNow: () -> Unit)
+
 @Composable
-internal fun AutoBackupNoticeContent(
-    notice: AutoBackupNotice,
-    onPickFolder: () -> Unit,
-    onClose: () -> Unit,
-    onNotNow: () -> Unit,
-    modifier: Modifier = Modifier
-) {
+internal fun AutoBackupNoticeContent(notice: BackupAttention, actions: AutoBackupNoticeActions, modifier: Modifier = Modifier) {
     Column(modifier = modifier) {
         HdCard(modifier = Modifier.fillMaxWidth()) {
             when (notice) {
-                is AutoBackupNotice.Failed -> {
-                    Text(
-                        text = stringResource(R.string.auto_backup_notice_failed),
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                    Text(
-                        text = stringResource(notice.reason.labelResId),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                is BackupAttention.Failed -> Problem(
+                    title = stringResource(R.string.auto_backup_notice_failed),
+                    detail = stringResource(notice.reason.labelResId)
+                )
 
-                AutoBackupNotice.Suggest -> Text(
+                is BackupAttention.Overdue -> Problem(
+                    title = stringResource(R.string.auto_backup_overdue, notice.days),
+                    detail = stringResource(R.string.auto_backup_overdue_hint)
+                )
+
+                BackupAttention.Suggest -> Text(
                     text = stringResource(R.string.auto_backup_suggest),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurface
                 )
             }
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                if (notice is AutoBackupNotice.Failed) {
-                    HdTextButton(stringResource(R.string.auto_backup_close), onClick = onClose)
-                    HdTextButton(stringResource(R.string.auto_backup_choose), onClick = onPickFolder)
-                } else {
-                    HdTextButton(stringResource(R.string.auto_backup_not_now), onClick = onNotNow)
-                    HdTextButton(stringResource(R.string.auto_backup_suggest_enable), onClick = onPickFolder)
+                when (notice) {
+                    is BackupAttention.Failed -> {
+                        HdTextButton(stringResource(R.string.auto_backup_close), onClick = actions.close)
+                        HdTextButton(stringResource(R.string.auto_backup_choose), onClick = actions.pickFolder)
+                    }
+
+                    is BackupAttention.Overdue -> {
+                        HdTextButton(stringResource(R.string.auto_backup_close), onClick = actions.close)
+                        HdTextButton(stringResource(R.string.auto_backup_now), onClick = actions.backupNow)
+                    }
+
+                    BackupAttention.Suggest -> {
+                        HdTextButton(stringResource(R.string.auto_backup_not_now), onClick = actions.notNow)
+                        HdTextButton(stringResource(R.string.auto_backup_suggest_enable), onClick = actions.pickFolder)
+                    }
                 }
             }
         }
         Spacer(modifier = Modifier.height(16.dp))
+    }
+}
+
+@Composable
+private fun Problem(title: String, detail: String) {
+    Column {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.error
+        )
+        Text(text = detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

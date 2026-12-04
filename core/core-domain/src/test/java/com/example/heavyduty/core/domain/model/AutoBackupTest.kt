@@ -51,11 +51,24 @@ class AutoBackupTest {
     }
 
     @Test
-    fun `a failure shows on home until closed or fixed`() {
-        val failed = on.copy(lastFailure = BackupFailure(now, BackupFailureReason.NO_PERMISSION))
+    fun `home shows a failure, then an overdue copy, then the suggestion`() {
+        val failed = on.copy(lastFailure = BackupFailure(now, BackupFailureReason.NO_PERMISSION), lastSuccessAt = now)
 
-        assertTrue(showBackupFailureNotice(failed))
-        assertFalse(showBackupFailureNotice(failed.copy(failureNoticeDismissed = true)))
-        assertFalse(showBackupFailureNotice(on))
+        assertEquals(BackupAttention.Failed(BackupFailureReason.NO_PERMISSION), backupAttention(now, failed, 0))
+        assertEquals(null, backupAttention(now, failed.copy(failureNoticeDismissed = true), 0))
+        assertEquals(null, backupAttention(now, on.copy(lastSuccessAt = now), 5))
+        assertEquals(BackupAttention.Suggest, backupAttention(now, AutoBackupState(), 5))
+    }
+
+    @Test
+    fun `a copy that hasn't happened in ten days is overdue`() {
+        val nineDays = on.copy(lastSuccessAt = now - OVERDUE_AFTER_MS + 1)
+        val twelveDays = on.copy(lastSuccessAt = now - 12 * 86_400_000L)
+
+        assertEquals(null, overdueDays(now, nineDays))
+        assertEquals(12, overdueDays(now, twelveDays))
+        assertEquals(BackupAttention.Overdue(12), backupAttention(now, twelveDays, 0))
+        assertEquals(null, overdueDays(now, twelveDays.copy(folderUri = null)))
+        assertEquals(null, backupAttention(now, twelveDays.copy(failureNoticeDismissed = true), 0))
     }
 }

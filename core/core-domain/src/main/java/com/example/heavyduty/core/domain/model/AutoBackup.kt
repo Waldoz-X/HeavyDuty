@@ -72,8 +72,35 @@ fun backupsToDelete(names: List<String>, keep: Int = BACKUPS_KEPT): List<String>
 fun shouldSuggestAutoBackup(finishedWorkouts: Int, state: AutoBackupState): Boolean =
     !state.isEnabled && !state.suggestionDismissed && finishedWorkouts >= SUGGEST_AFTER_WORKOUTS
 
-/** Home's failure notice: until the next good copy, unless closed. */
-fun showBackupFailureNotice(state: AutoBackupState): Boolean = state.isEnabled && state.lastFailure != null && !state.failureNoticeDismissed
+/**
+ * Days since the last good copy once that's [OVERDUE_AFTER_MS] or more; null otherwise. The daily
+ * check never ran — a phone that stops apps in the background — so nothing "failed", yet the user
+ * isn't protected: they must hear about it.
+ */
+fun overdueDays(now: Long, state: AutoBackupState): Int? {
+    val last = state.lastSuccessAt ?: return null
+    val elapsed = now - last
+    return if (state.isEnabled && elapsed >= OVERDUE_AFTER_MS) (elapsed / MS_PER_DAY).toInt() else null
+}
+
+/** What the backup has to tell the user on Home: a problem first, the one-time suggestion last. */
+sealed interface BackupAttention {
+    data class Failed(val reason: BackupFailureReason) : BackupAttention
+    data class Overdue(val days: Int) : BackupAttention
+    data object Suggest : BackupAttention
+}
+
+/** A problem shows until the next good copy, unless closed (Profile keeps showing it). */
+fun backupAttention(now: Long, state: AutoBackupState, finishedWorkouts: Int): BackupAttention? {
+    val failure = state.lastFailure?.takeIf { state.isEnabled }
+    val overdue = overdueDays(now, state)
+    return when {
+        !state.failureNoticeDismissed && failure != null -> BackupAttention.Failed(failure.reason)
+        !state.failureNoticeDismissed && overdue != null -> BackupAttention.Overdue(overdue)
+        shouldSuggestAutoBackup(finishedWorkouts, state) -> BackupAttention.Suggest
+        else -> null
+    }
+}
 
 /**
  * Writes a copy if one is due ([force] = "Hacer copia ahora" or a new folder), keeps the newest
@@ -155,3 +182,7 @@ private const val SUGGEST_AFTER_WORKOUTS = 3
 private const val DAYS_BETWEEN_COPIES = 7L
 private const val MS_PER_DAY = 86_400_000L
 const val BACKUP_INTERVAL_MS = DAYS_BETWEEN_COPIES * MS_PER_DAY
+
+/** A weekly copy plus a few days' grace: later than this, something's stopping it. */
+private const val OVERDUE_AFTER_DAYS = 10L
+const val OVERDUE_AFTER_MS = OVERDUE_AFTER_DAYS * MS_PER_DAY
