@@ -4,6 +4,7 @@ import android.app.Application
 import android.app.LocaleManager
 import android.os.Build
 import android.os.LocaleList
+import com.example.heavyduty.core.domain.repository.AutoBackupRepository
 import com.example.heavyduty.core.domain.repository.TrainingReminderScheduler
 import com.example.heavyduty.core.domain.repository.UserPreferencesRepository
 import dagger.hilt.android.HiltAndroidApp
@@ -21,6 +22,8 @@ class HeavyDutyApp : Application() {
 
     @Inject lateinit var reminderScheduler: TrainingReminderScheduler
 
+    @Inject lateinit var autoBackups: AutoBackupRepository
+
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
@@ -28,6 +31,9 @@ class HeavyDutyApp : Application() {
         defaultToSpanish()
         // A force-stop or reinstall drops the alarm; opening the app sets it again.
         appScope.launch { reminderScheduler.schedule(userPreferences.trainingReminder.first()) }
+        // The daily backup check survives restarts on its own; this only puts it back if it went
+        // missing (an existing one is kept). Off means nothing to do: turning it off cancels it.
+        appScope.launch { if (autoBackups.state.first().isEnabled) autoBackups.scheduleChecks(enabled = true) }
     }
 
     /**

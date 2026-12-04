@@ -162,6 +162,7 @@ private fun ProfileContent(
                 onDismissMessage = { onEvent(ProfileUiEvent.OnDismissBackupMessage) }
             )
         }
+        item { AutoBackupSection() }
         item {
             Spacer(modifier = Modifier.height(16.dp))
             Text(

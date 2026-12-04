@@ -6,4 +6,5 @@
 <full-backup-content>
     <include domain="database" path="." requireFlags="clientSideEncryption" />
     <include domain="file" path="datastore/" requireFlags="clientSideEncryption" />
+    <exclude domain="file" path="datastore/auto_backup.preferences_pb" />
 </full-backup-content>
