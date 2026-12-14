@@ -30,7 +30,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,14 +42,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
-import coil3.request.ImageRequest
 import com.example.heavyduty.core.common.R
 import com.example.heavyduty.core.domain.model.Exercise
 import com.example.heavyduty.core.domain.model.WeightUnit
@@ -59,8 +56,11 @@ import com.example.heavyduty.core.domain.model.displayName
 import com.example.heavyduty.core.ui.components.HdCard
 import com.example.heavyduty.core.ui.components.HdChip
 import com.example.heavyduty.core.ui.components.HdErrorState
+import com.example.heavyduty.core.ui.components.HdExerciseMedia
+import com.example.heavyduty.core.ui.components.HdExerciseMediaCredit
 import com.example.heavyduty.core.ui.components.HdSkeletonLine
 import com.example.heavyduty.core.ui.components.HdTonalButton
+import com.example.heavyduty.core.ui.components.hasCatalogMedia
 import com.example.heavyduty.core.ui.equipmentLabel
 import com.example.heavyduty.core.ui.hdSharedBounds
 import com.example.heavyduty.core.ui.nameResId
@@ -177,6 +177,14 @@ private fun ExerciseDetailContent(
                     .fillMaxSize()
                     .padding(horizontal = 16.dp)
             ) {
+                if (exercise.hasCatalogMedia) {
+                    HdExerciseMediaCredit(
+                        textAlign = TextAlign.End,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 6.dp)
+                    )
+                }
                 Spacer(modifier = Modifier.height(16.dp))
                 ExerciseBasics(exercise = exercise, accent = accent, onWeightUnitChange = onWeightUnitChange)
                 Spacer(modifier = Modifier.height(16.dp))
@@ -286,10 +294,12 @@ private fun HeaderTitle(exercise: Exercise, modifier: Modifier = Modifier) {
 @Composable
 private fun HeroImage(heroImage: String, exercise: Exercise, scrollState: ScrollState, statusBar: Dp, modifier: Modifier = Modifier) {
     Box(modifier = modifier.fillMaxSize()) {
-        AsyncImage(
-            model = heroImage,
+        // Decorative backdrop: if it can't load, the transparent fallback leaves the plain header.
+        HdExerciseMedia(
+            url = heroImage,
             contentDescription = null,
             contentScale = ContentScale.Crop,
+            fallbackTint = Color.Transparent,
             modifier = Modifier
                 .fillMaxSize()
                 .graphicsLayer {
@@ -313,17 +323,11 @@ private fun HeroImage(heroImage: String, exercise: Exercise, scrollState: Scroll
         ) {
             // While the demo loads, show the list's still image (already in memory)
             // so the shared transition doesn't grow an empty box.
-            val context = LocalContext.current
-            val heroRequest = remember(heroImage, exercise.imageUrl) {
-                ImageRequest.Builder(context)
-                    .data(heroImage)
-                    .placeholderMemoryCacheKey(exercise.imageUrl.takeIf { it.isNotBlank() })
-                    .build()
-            }
-            AsyncImage(
-                model = heroRequest,
+            HdExerciseMedia(
+                url = heroImage,
                 contentDescription = exercise.displayName,
-                contentScale = ContentScale.Fit,
+                placeholderMemoryCacheKey = exercise.imageUrl.takeIf { it.isNotBlank() },
+                fallbackPadding = 56.dp,
                 modifier = Modifier.fillMaxSize()
             )
         }
