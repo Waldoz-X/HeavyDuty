@@ -200,6 +200,11 @@
     <string name="profile_unit_kg">Kilos (kg)</string>
     <string name="profile_unit_lb">Libras (lb)</string>
     <string name="profile_your_data">Tus datos</string>
+    <string name="profile_credits">Créditos</string>
+    <string name="profile_credits_hint">Contenido de terceros que usa la app.</string>
+    <string name="profile_credits_media">Imágenes y animaciones de los ejercicios</string>
+    <string name="profile_credits_catalog">Catálogo de ejercicios</string>
+    <string name="profile_credits_body_map">Mapa muscular</string>
     <string name="profile_your_data_hint">Exporta o importa tus rutinas, entrenamientos y peso corporal como un archivo JSON que tú controlas. Importar nunca borra nada existente. El archivo no está cifrado: guárdalo en un lugar seguro y compártelo solo con quien confíes.</string>
     <string name="profile_export">Exportar</string>
     <string name="profile_import">Importar</string>

@@ -53,4 +53,6 @@
     <string name="duration_hours_minutes">%1$d h %2$d min</string>
     <string name="error_load_title">No se pudieron cargar los datos</string>
     <string name="error_load_desc">Tus datos siguen guardados. Sal de esta pantalla y vuelve a entrar.</string>
+    <!-- Credit required by the exercise media terms (© Gym visual). -->
+    <string name="exercise_media_credit" translatable="false">© Gym visual —</string>
 </resources>

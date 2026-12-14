@@ -56,7 +56,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import coil3.compose.AsyncImage
 import com.example.heavyduty.core.common.R
 import com.example.heavyduty.core.domain.model.Exercise
 import com.example.heavyduty.core.domain.model.MuscleGroup
@@ -67,9 +66,12 @@ import com.example.heavyduty.core.ui.components.HdChip
 import com.example.heavyduty.core.ui.components.HdEmptyState
 import com.example.heavyduty.core.ui.components.HdErrorState
 import com.example.heavyduty.core.ui.components.HdExerciseAnimation
+import com.example.heavyduty.core.ui.components.HdExerciseMedia
+import com.example.heavyduty.core.ui.components.HdExerciseMediaCredit
 import com.example.heavyduty.core.ui.components.HdExerciseThumbnail
 import com.example.heavyduty.core.ui.components.HdSearchBar
 import com.example.heavyduty.core.ui.components.HdTonalButton
+import com.example.heavyduty.core.ui.components.hasCatalogMedia
 import com.example.heavyduty.core.ui.equipmentLabel
 import com.example.heavyduty.core.ui.hdSharedBounds
 import com.example.heavyduty.core.ui.nameResId
@@ -363,23 +365,14 @@ private fun ExerciseListThumbnail(exercise: Exercise, accent: Color, modifier: M
             .clip(RoundedCornerShape(14.dp))
             .background(Brush.linearGradient(listOf(accent.copy(alpha = 0.25f), accent.copy(alpha = 0.08f))))
     ) {
-        if (exercise.imageUrl.isNotBlank()) {
-            AsyncImage(
-                model = exercise.imageUrl,
-                contentDescription = exercise.displayName,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize()
-            )
-        } else {
-            Icon(
-                imageVector = Icons.Default.FitnessCenter,
-                contentDescription = null,
-                tint = accent,
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp)
-            )
-        }
+        HdExerciseMedia(
+            url = exercise.imageUrl,
+            contentDescription = exercise.displayName,
+            contentScale = ContentScale.Crop,
+            fallbackTint = accent,
+            fallbackPadding = 24.dp,
+            modifier = Modifier.fillMaxSize()
+        )
     }
 }
 
@@ -520,6 +513,9 @@ private fun ExercisePreviewDialog(
                         .fillMaxWidth()
                         .aspectRatio(1f)
                 )
+                if (exercise.hasCatalogMedia) {
+                    HdExerciseMediaCredit(modifier = Modifier.padding(top = 4.dp))
+                }
                 Spacer(modifier = Modifier.height(12.dp))
                 Text(
                     text = listOfNotNull(
