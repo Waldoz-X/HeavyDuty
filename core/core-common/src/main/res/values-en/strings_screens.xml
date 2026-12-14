@@ -233,4 +233,6 @@
     <string name="auto_backup_suggest_enable">Turn on</string>
     <string name="auto_backup_not_now">Not now</string>
     <string name="auto_backup_close">Close</string>
+    <string name="auto_backup_overdue">The automatic backup hasn\'t run for %1$d days</string>
+    <string name="auto_backup_overdue_hint">Your phone may be stopping the app in the background. Back up now; if it happens again, let HeavyDuty run in the background in the battery settings.</string>
 </resources>

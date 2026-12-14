@@ -65,6 +65,13 @@ internal fun AutoBackupContent(
                     state.lastSuccessAt?.let { stringResource(R.string.auto_backup_last, formatDateTime(it)) }
                         ?: stringResource(R.string.auto_backup_none)
                 )
+                uiState.overdueDays?.let { days ->
+                    Text(
+                        text = stringResource(R.string.auto_backup_overdue, days),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     HdTextButton(stringResource(R.string.auto_backup_now), onClick = onBackupNow, enabled = !uiState.isWorking)
                     HdTextButton(stringResource(R.string.auto_backup_change), onClick = onPickFolder, enabled = !uiState.isWorking)

@@ -8,6 +8,7 @@ import com.example.heavyduty.core.domain.model.BackupFolderException
 import com.example.heavyduty.core.domain.model.Clock
 import com.example.heavyduty.core.domain.model.disableAutoBackup
 import com.example.heavyduty.core.domain.model.enableAutoBackup
+import com.example.heavyduty.core.domain.model.overdueDays
 import com.example.heavyduty.core.domain.model.runAutoBackup
 import com.example.heavyduty.core.domain.repository.AutoBackupRepository
 import com.example.heavyduty.core.domain.repository.BackupFolder
@@ -37,7 +38,7 @@ class AutoBackupViewModel @Inject constructor(
     private val pickFailure = MutableStateFlow<BackupFailureReason?>(null)
 
     val uiState: StateFlow<AutoBackupUiState> = combine(autoBackups.state, working, pickFailure) { state, busy, failure ->
-        AutoBackupUiState(state = state, isWorking = busy, pickFailure = failure)
+        AutoBackupUiState(state = state, isWorking = busy, pickFailure = failure, overdueDays = overdueDays(clock.nowMillis(), state))
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), AutoBackupUiState())
 
     /** The folder picker's answer; null when the user backed out — then nothing changes. */
@@ -77,5 +78,7 @@ class AutoBackupViewModel @Inject constructor(
 data class AutoBackupUiState(
     val state: AutoBackupState = AutoBackupState(),
     val isWorking: Boolean = false,
-    val pickFailure: BackupFailureReason? = null
+    val pickFailure: BackupFailureReason? = null,
+    /** Days without a good copy once it's overdue (see overdueDays); null when it's fine. */
+    val overdueDays: Int? = null
 )
