@@ -6,7 +6,7 @@ import androidx.compose.ui.graphics.Color
  * HeavyDuty Color Palette — Dark-first, premium fitness aesthetic.
  *
  * Primary: Electric cyan — energetic, modern
- * Secondary: Vivid magenta/pink — contrast and accent
+ * Secondary: Electric orange — energy and contrast; cyan's complement, so the two never blur
  * Tertiary: Lime green — success, completion
  * Surface: Deep charcoal to near-black — premium dark feel
  */
@@ -19,13 +19,12 @@ val OnPrimary = Color(0xFF003544)
 val PrimaryContainer = Color(0xFF004D63)
 val OnPrimaryContainer = Color(0xFFB8EEFF)
 
-// Secondary — Vivid Magenta
-val SecondaryMagenta = Color(0xFFFF2D78)
-val SecondaryMagentaDark = Color(0xFFD4004A)
-val SecondaryMagentaLight = Color(0xFFFF6FA5)
-val OnSecondary = Color(0xFF5C0028)
-val SecondaryContainer = Color(0xFF7F003B)
-val OnSecondaryContainer = Color(0xFFFFD9E4)
+// Secondary — Electric Orange. The container is the same vivid orange (not a muted tone), so
+// tonal buttons and the selected tab stand out; text on it is near-black.
+val SecondaryOrange = Color(0xFFFF6D00)
+val OnSecondary = Color(0xFF2B1200)
+val SecondaryContainer = Color(0xFFFF6D00)
+val OnSecondaryContainer = Color(0xFF1F0B00)
 
 // Tertiary — Lime Green
 val TertiaryLime = Color(0xFF76FF03)
@@ -78,23 +77,23 @@ val FatigueRecoveringAmber = Color(0xFFFFB300)
 // Gradient colors for special UI elements
 val GradientCyanStart = Color(0xFF00E5FF)
 val GradientCyanEnd = Color(0xFF0091EA)
-val GradientMagentaStart = Color(0xFFFF2D78)
-val GradientMagentaEnd = Color(0xFFAA00FF)
+val GradientOrangeStart = Color(0xFFFF9100)
+val GradientOrangeEnd = Color(0xFFFF3D00)
 val GradientLimeStart = Color(0xFF76FF03)
 val GradientLimeEnd = Color(0xFF00E676)
 
 // ---------------------------------------------------------------- light theme
 // The same three accents, deepened until they read as text and icons on white (the electric
-// cyan, magenta and lime of the dark theme wash out there), over light-gray surfaces where
+// cyan, orange and lime of the dark theme wash out there), over light-gray surfaces where
 // cards are white and anything raised inside a card is a step darker.
 val LightPrimary = Color(0xFF006A7A)
 val LightOnPrimary = Color(0xFFFFFFFF)
 val LightPrimaryContainer = Color(0xFFA6EEFF)
 val LightOnPrimaryContainer = Color(0xFF001F26)
-val LightSecondary = Color(0xFFB0004E)
+val LightSecondary = Color(0xFFA63F00)
 val LightOnSecondary = Color(0xFFFFFFFF)
-val LightSecondaryContainer = Color(0xFFFFD9E2)
-val LightOnSecondaryContainer = Color(0xFF3E0019)
+val LightSecondaryContainer = Color(0xFFFF6D00)
+val LightOnSecondaryContainer = Color(0xFF1F0B00)
 val LightTertiary = Color(0xFF3B6A00)
 val LightOnTertiary = Color(0xFFFFFFFF)
 val LightTertiaryContainer = Color(0xFFB8F57C)
