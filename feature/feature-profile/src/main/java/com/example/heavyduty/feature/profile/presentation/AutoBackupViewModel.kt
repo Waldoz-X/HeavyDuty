@@ -6,15 +6,12 @@ import com.example.heavyduty.core.domain.model.AutoBackupState
 import com.example.heavyduty.core.domain.model.BackupFailureReason
 import com.example.heavyduty.core.domain.model.BackupFolderException
 import com.example.heavyduty.core.domain.model.Clock
-import com.example.heavyduty.core.domain.model.disableAutoBackup
-import com.example.heavyduty.core.domain.model.enableAutoBackup
 import com.example.heavyduty.core.domain.model.overdueDays
-import com.example.heavyduty.core.domain.model.runAutoBackup
 import com.example.heavyduty.core.domain.repository.AutoBackupRepository
-import com.example.heavyduty.core.domain.repository.BackupFolder
-import com.example.heavyduty.core.domain.repository.BackupRepository
+import com.example.heavyduty.core.domain.usecase.DisableAutoBackupUseCase
+import com.example.heavyduty.core.domain.usecase.EnableAutoBackupUseCase
+import com.example.heavyduty.core.domain.usecase.RunAutoBackupUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -26,9 +23,10 @@ import kotlinx.coroutines.launch
 /** Profile's "Copia automática": turn it on with a folder, back up now, change folder, turn off. */
 @HiltViewModel
 class AutoBackupViewModel @Inject constructor(
-    private val autoBackups: AutoBackupRepository,
-    private val folder: BackupFolder,
-    private val backups: BackupRepository,
+    autoBackups: AutoBackupRepository,
+    private val enableAutoBackup: EnableAutoBackupUseCase,
+    private val disableAutoBackup: DisableAutoBackupUseCase,
+    private val runAutoBackup: RunAutoBackupUseCase,
     private val clock: Clock
 ) : ViewModel() {
 
@@ -46,16 +44,16 @@ class AutoBackupViewModel @Inject constructor(
         folderUri ?: return
         work {
             try {
-                enableAutoBackup(folderUri, backups, folder, autoBackups, clock, ZoneId.systemDefault())
+                enableAutoBackup(folderUri)
             } catch (e: BackupFolderException) {
                 pickFailure.value = e.reason
             }
         }
     }
 
-    fun onBackupNow() = work { runAutoBackup(backups, folder, autoBackups, clock, ZoneId.systemDefault(), force = true) }
+    fun onBackupNow() = work { runAutoBackup(force = true) }
 
-    fun onDisable() = work { disableAutoBackup(folder, autoBackups) }
+    fun onDisable() = work { disableAutoBackup() }
 
     private fun work(block: suspend () -> Unit) {
         if (working.value) return

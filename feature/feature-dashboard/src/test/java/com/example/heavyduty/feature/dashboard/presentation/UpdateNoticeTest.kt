@@ -4,6 +4,7 @@ import com.example.heavyduty.core.domain.model.AppRelease
 import com.example.heavyduty.core.domain.model.AppVersion
 import com.example.heavyduty.core.domain.model.InstalledApp
 import com.example.heavyduty.core.domain.model.SNOOZE_MS
+import com.example.heavyduty.core.domain.usecase.CheckForUpdateUseCase
 import com.example.heavyduty.core.testing.FakeClock
 import com.example.heavyduty.core.testing.FakeUpdateRepository
 import com.example.heavyduty.core.testing.MainDispatcherRule
@@ -23,7 +24,7 @@ class UpdateNoticeTest {
     private val clock = FakeClock(1_800_000_000_000)
     private val updates = FakeUpdateRepository(latest = newer)
 
-    private fun viewModel() = UpdateNoticeViewModel(updates, clock)
+    private fun viewModel() = UpdateNoticeViewModel(updates, CheckForUpdateUseCase(updates, clock), clock)
 
     @Test
     fun aNewerVersionShowsTheCard() {
@@ -40,7 +41,7 @@ class UpdateNoticeTest {
         assertNull(viewModel().release.value)
 
         val debug = FakeUpdateRepository(latest = newer, installed = InstalledApp(AppVersion(0, 2, 1), isDebugBuild = true))
-        assertNull(UpdateNoticeViewModel(debug, clock).release.value)
+        assertNull(UpdateNoticeViewModel(debug, CheckForUpdateUseCase(debug, clock), clock).release.value)
         assertEquals(0, debug.requests)
     }
 

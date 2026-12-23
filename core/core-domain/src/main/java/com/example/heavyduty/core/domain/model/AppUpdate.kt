@@ -1,6 +1,5 @@
 package com.example.heavyduty.core.domain.model
 
-import com.example.heavyduty.core.domain.repository.UpdateRepository
 import java.net.URI
 
 /** A published version number, "vX.Y.Z": compared number by number, so 0.10.0 is newer than 0.9.0. */
@@ -77,27 +76,6 @@ fun noticeToShow(state: UpdateNoticeState, installed: InstalledApp, now: Long): 
     val found = state.lastFound ?: return null
     val current = installed.version ?: return null
     return found.takeIf { it.version > current && now >= state.snoozedUntil && it.version != state.skippedVersion }
-}
-
-/**
- * Checks for a newer version and remembers what it found. [manual] (from Profile) asks right now,
- * whatever the daily limit or a skipped version; the automatic one respects both and keeps quiet
- * when it can't check.
- */
-suspend fun checkForUpdate(repository: UpdateRepository, now: Long, manual: Boolean): UpdateCheck {
-    val installed = repository.installedApp()
-    val state = repository.noticeState()
-    if (!manual && !shouldCheckNow(now, state, installed)) {
-        return noticeToShow(state, installed, now)?.let { UpdateCheck.Found(it) } ?: UpdateCheck.UpToDate
-    }
-    val latest = repository.latestRelease() ?: return UpdateCheck.Unavailable
-    repository.saveNoticeState(state.copy(lastCheckAt = now, lastFound = latest))
-    val current = installed.version ?: return UpdateCheck.Unavailable
-    return when {
-        latest.version <= current -> UpdateCheck.UpToDate
-        manual -> UpdateCheck.Found(latest)
-        else -> noticeToShow(state.copy(lastFound = latest), installed, now)?.let { UpdateCheck.Found(it) } ?: UpdateCheck.UpToDate
-    }
 }
 
 /** "Later": the notice stays away for [SNOOZE_MS]. */

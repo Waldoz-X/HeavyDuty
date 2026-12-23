@@ -6,10 +6,10 @@ import com.example.heavyduty.core.domain.model.AppRelease
 import com.example.heavyduty.core.domain.model.Clock
 import com.example.heavyduty.core.domain.model.UpdateCheck
 import com.example.heavyduty.core.domain.model.UpdateNoticeState
-import com.example.heavyduty.core.domain.model.checkForUpdate
 import com.example.heavyduty.core.domain.model.skipping
 import com.example.heavyduty.core.domain.model.snoozed
 import com.example.heavyduty.core.domain.repository.UpdateRepository
+import com.example.heavyduty.core.domain.usecase.CheckForUpdateUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,11 +19,15 @@ import kotlinx.coroutines.launch
 
 /**
  * The home screen's "new version" card: checks in the background once the screen is up (at most
- * once a day — see checkForUpdate), shows nothing while it does or when it can't, and remembers
+ * once a day — see CheckForUpdateUseCase), shows nothing while it does or when it can't, and remembers
  * "Later" and "Skip this version".
  */
 @HiltViewModel
-class UpdateNoticeViewModel @Inject constructor(private val updates: UpdateRepository, private val clock: Clock) : ViewModel() {
+class UpdateNoticeViewModel @Inject constructor(
+    private val updates: UpdateRepository,
+    private val checkForUpdate: CheckForUpdateUseCase,
+    private val clock: Clock
+) : ViewModel() {
 
     private val _release = MutableStateFlow<AppRelease?>(null)
 
@@ -32,7 +36,7 @@ class UpdateNoticeViewModel @Inject constructor(private val updates: UpdateRepos
 
     init {
         viewModelScope.launch {
-            _release.value = (checkForUpdate(updates, clock.nowMillis(), manual = false) as? UpdateCheck.Found)?.release
+            _release.value = (checkForUpdate(manual = false) as? UpdateCheck.Found)?.release
         }
     }
 

@@ -14,11 +14,10 @@ import com.example.heavyduty.core.data.database.entity.WorkoutSetEntity
 import com.example.heavyduty.core.domain.model.AutoBackupResult
 import com.example.heavyduty.core.domain.model.AutoBackupState
 import com.example.heavyduty.core.domain.model.Clock
-import com.example.heavyduty.core.domain.model.runAutoBackup
 import com.example.heavyduty.core.domain.repository.AutoBackupRepository
 import com.example.heavyduty.core.domain.repository.BackupFolder
+import com.example.heavyduty.core.domain.usecase.RunAutoBackupUseCase
 import java.time.LocalDate
-import java.time.ZoneId
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
@@ -348,7 +347,7 @@ class BackupRoundTripTest {
             override fun scheduleChecks(enabled: Boolean) = Unit
         }
 
-        val saved = runAutoBackup(source.backups(), folder, state, Clock.System, ZoneId.systemDefault(), force = false)
+        val saved = RunAutoBackupUseCase(source.backups(), folder, state, Clock.System)(force = false)
 
         assertTrue(saved is AutoBackupResult.Saved)
         val result = target.backups().importSnapshot(files.values.single())

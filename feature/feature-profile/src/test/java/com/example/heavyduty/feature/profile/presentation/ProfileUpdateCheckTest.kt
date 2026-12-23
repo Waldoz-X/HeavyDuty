@@ -4,6 +4,7 @@ import com.example.heavyduty.core.domain.model.AppRelease
 import com.example.heavyduty.core.domain.model.AppVersion
 import com.example.heavyduty.core.domain.model.UpdateCheck
 import com.example.heavyduty.core.domain.model.UpdateNoticeState
+import com.example.heavyduty.core.domain.usecase.CheckForUpdateUseCase
 import com.example.heavyduty.core.testing.FakeClock
 import com.example.heavyduty.core.testing.FakeUpdateRepository
 import com.example.heavyduty.core.testing.MainDispatcherRule
@@ -23,13 +24,13 @@ class ProfileUpdateCheckTest {
         AppRelease(AppVersion(0, 2, 2), "Novedades", "https://github.com/Waldoz-X/HeavyDuty/releases/download/v0.2.2/HeavyDuty.apk")
 
     private fun check(updates: FakeUpdateRepository): UpdateCheck? =
-        UpdateCheckViewModel(updates, FakeClock(now)).apply { onCheck() }.state.value.result
+        UpdateCheckViewModel(CheckForUpdateUseCase(updates, FakeClock(now))).apply { onCheck() }.state.value.result
 
     @Test
     fun nothingIsAskedUntilTheButtonIsTapped() {
         val updates = FakeUpdateRepository(latest = newer)
 
-        assertNull(UpdateCheckViewModel(updates, FakeClock(now)).state.value.result)
+        assertNull(UpdateCheckViewModel(CheckForUpdateUseCase(updates, FakeClock(now))).state.value.result)
         assertEquals(0, updates.requests)
     }
 

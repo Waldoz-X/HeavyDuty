@@ -4,22 +4,14 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.heavyduty.core.domain.model.BackupAttention
 import com.example.heavyduty.core.domain.model.BackupFolderException
-import com.example.heavyduty.core.domain.model.Clock
-import com.example.heavyduty.core.domain.model.WorkoutStatus
-import com.example.heavyduty.core.domain.model.backupAttention
-import com.example.heavyduty.core.domain.model.enableAutoBackup
-import com.example.heavyduty.core.domain.model.runAutoBackup
 import com.example.heavyduty.core.domain.repository.AutoBackupRepository
-import com.example.heavyduty.core.domain.repository.BackupFolder
-import com.example.heavyduty.core.domain.repository.BackupRepository
-import com.example.heavyduty.core.domain.repository.TrainingHistoryRepository
+import com.example.heavyduty.core.domain.usecase.EnableAutoBackupUseCase
+import com.example.heavyduty.core.domain.usecase.ObserveBackupAttentionUseCase
+import com.example.heavyduty.core.domain.usecase.RunAutoBackupUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
-import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -27,25 +19,21 @@ import kotlinx.coroutines.launch
 @HiltViewModel
 class AutoBackupNoticeViewModel @Inject constructor(
     private val autoBackups: AutoBackupRepository,
-    private val folder: BackupFolder,
-    private val backups: BackupRepository,
-    history: TrainingHistoryRepository,
-    private val clock: Clock
+    observeBackupAttention: ObserveBackupAttentionUseCase,
+    private val enableAutoBackup: EnableAutoBackupUseCase,
+    private val runAutoBackup: RunAutoBackupUseCase
 ) : ViewModel() {
 
-    private val finishedWorkouts = history.getAllSessions().map { sessions -> sessions.count { it.status == WorkoutStatus.COMPLETED } }
-
-    /** What to show (see backupAttention); null shows nothing. */
-    val notice: StateFlow<BackupAttention?> = combine(autoBackups.state, finishedWorkouts) { state, workouts ->
-        backupAttention(clock.nowMillis(), state, workouts)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
+    /** What to show; null shows nothing. Recomputed whenever Home comes back into view. */
+    val notice: StateFlow<BackupAttention?> =
+        observeBackupAttention().stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), null)
 
     /** A folder from the picker ("Activar" or "Elegir carpeta"); null = backed out. */
     fun onFolderChosen(folderUri: String?) {
         folderUri ?: return
         viewModelScope.launch {
             try {
-                enableAutoBackup(folderUri, backups, folder, autoBackups, clock, ZoneId.systemDefault())
+                enableAutoBackup(folderUri)
             } catch (_: BackupFolderException) {
                 // Nothing changed: the card stays, so they can pick another folder.
             }
@@ -53,9 +41,7 @@ class AutoBackupNoticeViewModel @Inject constructor(
     }
 
     /** An overdue copy, made now from the card. */
-    fun onBackupNow() = viewModelScope.launch {
-        runAutoBackup(backups, folder, autoBackups, clock, ZoneId.systemDefault(), force = true)
-    }
+    fun onBackupNow() = viewModelScope.launch { runAutoBackup(force = true) }
 
     fun onCloseProblem() = viewModelScope.launch { autoBackups.update { it.copy(failureNoticeDismissed = true) } }
 
