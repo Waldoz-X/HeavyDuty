@@ -247,4 +247,7 @@
     <string name="auto_backup_close">Cerrar</string>
     <string name="auto_backup_overdue">La copia automática lleva %1$d días sin hacerse</string>
     <string name="auto_backup_overdue_hint">Tu teléfono puede estar deteniendo la app en segundo plano. Haz una copia ahora; si vuelve a pasar, permite que HeavyDuty funcione en segundo plano en los ajustes de batería.</string>
+    <!-- Rest-end sound -->
+    <string name="timer_sound">Sonido al terminar</string>
+    <string name="timer_sound_hint">Suena como una alarma, aunque el teléfono esté en silencio.</string>
 </resources>

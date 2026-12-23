@@ -45,10 +45,15 @@ class TimerNotifications @Inject constructor(@param:ApplicationContext private v
                     .setName(context.getString(R.string.rest_finished_channel))
                     .setDescription(context.getString(R.string.rest_finished_channel_description))
                     .setVibrationEnabled(true)
+                    // Silent: the timer plays its own sound (as an alarm, and only if it's on), so
+                    // a rest ending in the background doesn't ring twice.
+                    .setSound(null, null)
                     .setShowBadge(false)
                     .build()
             )
         )
+        // A channel's sound can't be changed once created, so the old one (with sound) goes.
+        manager.deleteNotificationChannel(OLD_REST_FINISHED_CHANNEL_ID)
     }
 
     fun ongoing(content: OngoingContent): Notification {
@@ -204,7 +209,8 @@ class TimerNotifications @Inject constructor(@param:ApplicationContext private v
         const val ONGOING_NOTIFICATION_ID = 1001
         private const val REST_FINISHED_NOTIFICATION_ID = 1002
         private const val ONGOING_CHANNEL_ID = "timer_channel"
-        private const val REST_FINISHED_CHANNEL_ID = "rest_finished_channel"
+        private const val REST_FINISHED_CHANNEL_ID = "rest_finished_silent"
+        private const val OLD_REST_FINISHED_CHANNEL_ID = "rest_finished_channel"
         private const val REST_FINISHED_TIMEOUT_MS = 2 * 60 * 1_000L
         private const val ANCHOR_TOLERANCE_MS = 1_500L
 

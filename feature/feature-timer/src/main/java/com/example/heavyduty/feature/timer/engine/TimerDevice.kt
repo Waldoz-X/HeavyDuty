@@ -3,6 +3,9 @@ package com.example.heavyduty.feature.timer.engine
 import android.content.Context
 import android.content.Intent
 import android.media.AudioAttributes
+import android.media.AudioManager
+import android.media.RingtoneManager
+import android.media.ToneGenerator
 import android.os.Build
 import android.os.VibrationAttributes
 import android.os.VibrationEffect
@@ -35,6 +38,22 @@ class TimerDevice @Inject constructor(@param:ApplicationContext private val cont
 
     /** Long enough to notice in a pocket or on a bench: the time is up. */
     fun vibrateFinished() = vibrate(FINISHED_BUZZ)
+
+    /**
+     * The phone's notification sound, played as an alarm — like the Clock app's timer, it sounds
+     * with the phone on silent or vibrate, which is how it's usually set at the gym, and at the
+     * alarm volume. A short beep when there's no notification sound to play.
+     */
+    fun playFinishedSound() {
+        val played = runCatching {
+            val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION) ?: return@runCatching false
+            val ringtone = RingtoneManager.getRingtone(context, uri) ?: return@runCatching false
+            ringtone.audioAttributes = ALARM_SOUND
+            ringtone.play()
+            true
+        }.getOrDefault(false)
+        if (!played) runCatching { ToneGenerator(AudioManager.STREAM_ALARM, BEEP_VOLUME).startTone(ToneGenerator.TONE_PROP_BEEP2, BEEP_MS) }
+    }
 
     /**
      * A buzz as an alarm, like a kitchen timer's: without a usage Android files it as touch
@@ -84,3 +103,10 @@ private fun Vibrator.vibrateAsAlarmBefore13(timings: LongArray) = vibrate(wavefo
 
 @Suppress("DEPRECATION")
 private fun Vibrator.vibrateAsAlarmBefore8(timings: LongArray) = vibrate(timings, NO_REPEAT, alarmAudioAttributes())
+
+private val ALARM_SOUND: AudioAttributes = AudioAttributes.Builder()
+    .setUsage(AudioAttributes.USAGE_ALARM)
+    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+    .build()
+private const val BEEP_VOLUME = 90
+private const val BEEP_MS = 600

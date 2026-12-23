@@ -235,4 +235,7 @@
     <string name="auto_backup_close">Close</string>
     <string name="auto_backup_overdue">The automatic backup hasn\'t run for %1$d days</string>
     <string name="auto_backup_overdue_hint">Your phone may be stopping the app in the background. Back up now; if it happens again, let HeavyDuty run in the background in the battery settings.</string>
+    <!-- Rest-end sound -->
+    <string name="timer_sound">Sound when it ends</string>
+    <string name="timer_sound_hint">Rings like an alarm, even with the phone on silent.</string>
 </resources>

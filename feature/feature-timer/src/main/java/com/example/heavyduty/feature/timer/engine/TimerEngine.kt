@@ -42,7 +42,8 @@ class TimerEngine @Inject constructor(
     private val device: TimerDevice,
     private val notifications: TimerNotifications,
     private val clock: TimerClock,
-    private val store: TimerStateStore
+    private val store: TimerStateStore,
+    private val sound: TimerSoundSetting
 ) : RestTimerController {
     private val engineScope = CoroutineScope(SupervisorJob() + defaultDispatcher)
 
@@ -215,6 +216,7 @@ class TimerEngine @Inject constructor(
     private suspend fun finishCountDown() {
         val finished = _state.value
         device.vibrateFinished()
+        if (sound.enabled.value) device.playFinishedSound()
         _effects.emit(TimerUiEffect.TimerFinished)
         // Only a rest that ran out — skipping one means the lifter is already on it.
         if (finished.mode == TimerMode.REST) notifications.notifyRestFinished()

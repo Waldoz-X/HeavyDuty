@@ -22,6 +22,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -33,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,6 +45,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
@@ -48,6 +53,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -64,6 +70,7 @@ import kotlinx.coroutines.launch
 @Composable
 fun TimerScreen(modifier: Modifier = Modifier, viewModel: TimerViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val soundEnabled by viewModel.soundEnabled.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val context = LocalContext.current
     val notificationPermissionLauncher = rememberLauncherForActivityResult(
@@ -78,6 +85,7 @@ fun TimerScreen(modifier: Modifier = Modifier, viewModel: TimerViewModel = hiltV
     ) { innerPadding ->
         TimerContent(
             uiState = uiState,
+            sound = TimerSound(enabled = soundEnabled, onChange = viewModel::onSoundChange),
             onEvent = viewModel::onEvent,
             onStartPause = {
                 // The countdown keeps going in a notification; on Android 13+ that needs the permission.
@@ -113,8 +121,15 @@ private fun TimerEffects(effects: Flow<TimerUiEffect>, snackbarHostState: Snackb
 }
 
 @Composable
-private fun TimerContent(uiState: TimerUiState, onEvent: (TimerUiEvent) -> Unit, onStartPause: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+private fun TimerContent(
+    uiState: TimerUiState,
+    sound: TimerSound,
+    onEvent: (TimerUiEvent) -> Unit,
+    onStartPause: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    // Scrolls on a short screen (or with a large font) instead of pushing the controls off it.
+    Column(modifier = modifier.verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
         Spacer(modifier = Modifier.height(16.dp))
         Text(
             text = stringResource(R.string.timer_title),
@@ -138,6 +153,41 @@ private fun TimerContent(uiState: TimerUiState, onEvent: (TimerUiEvent) -> Unit,
             Spacer(modifier = Modifier.height(24.dp))
         }
         TimerControls(isRunning = uiState.isRunning, onReset = { onEvent(TimerUiEvent.OnReset) }, onStartPause = onStartPause)
+        if (uiState.mode != TimerMode.STOPWATCH) {
+            Spacer(modifier = Modifier.height(16.dp))
+            SoundSetting(sound = sound)
+        }
+        Spacer(modifier = Modifier.height(16.dp))
+    }
+}
+
+/** The "Sonido al terminar" setting and what changing it does. */
+internal class TimerSound(val enabled: Boolean, val onChange: (Boolean) -> Unit)
+
+/** A countdown that ends with a sound (as an alarm: heard on silent) or just the buzz. */
+@Composable
+private fun SoundSetting(sound: TimerSound) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .toggleable(value = sound.enabled, role = Role.Switch, onValueChange = sound.onChange)
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.timer_sound),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = stringResource(R.string.timer_sound_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Switch(checked = sound.enabled, onCheckedChange = null)
     }
 }
 
