@@ -36,6 +36,7 @@ Para recuperar tus datos en otro teléfono: instala la app y usa **Perfil → Tu
 - **Conexiones que hace:**
   - Las imágenes de los ejercicios se descargan de un repositorio público de GitHub ([exercises-dataset](https://github.com/hasaneyldrm/exercises-dataset)), fijado a una versión concreta. GitHub ve tu IP, como con cualquier página web.
   - Una vez al día, como mucho, consulta en GitHub si hay una versión nueva. La consulta es anónima: no envía nada tuyo.
+- **Reportes de error y comentarios:** si la app se cierra sola, guarda un reporte técnico en tu teléfono (versión, modelo y dónde falló; nada de tus entrenamientos). Solo sale si tú tocas **Enviar reporte** y eliges con qué app mandarlo. Lo mismo con **Perfil → Enviar comentario**.
 - **Health Connect (opcional):** solo si lo activas, la app escribe ahí tus entrenamientos y lee tu peso.
 - **Copia de seguridad de Android:** si la tienes activada en tu cuenta de Google, tus entrenamientos y ajustes entran en ella, cifrados con el bloqueo de pantalla de tu teléfono, y vuelven al pasar a un teléfono nuevo.
 - **Archivo exportado y copias automáticas:** no están cifrados. La copia automática solo escribe en la carpeta que elijas, sin internet y sin enviar nada a ningún lado. Guarda esos archivos en un lugar seguro y compártelos solo con quien confíes.

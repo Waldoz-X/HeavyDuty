@@ -163,6 +163,7 @@ private fun ProfileContent(
             )
         }
         item { AutoBackupSection() }
+        item { FeedbackSection() }
         item {
             Spacer(modifier = Modifier.height(16.dp))
             Text(

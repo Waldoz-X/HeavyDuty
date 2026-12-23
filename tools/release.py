@@ -8,7 +8,8 @@ What it does, stopping at the first thing that's wrong:
 2. Builds the signed release APK (:app:assembleRelease).
 3. Verifies the APK: package com.waldoz.heavyduty, the versionName, versionCode = commit count,
    and that it's signed with the release key (its certificate's SHA-256 below).
-4. Copies it to ../heavyduty-release/HeavyDuty-X.Y.Z.apk.
+4. Copies it to ../heavyduty-release/HeavyDuty-X.Y.Z.apk, with mapping-X.Y.Z.txt to read crash
+   reports from that version.
 5. Creates the GitHub release vX.Y.Z on this exact commit, with the notes given, and uploads the
    APK as HeavyDuty.apk — the tag and asset name the in-app update notice relies on.
 6. Downloads it back from releases/latest/download and checks it's byte-for-byte the same.
@@ -43,6 +44,7 @@ DEFAULT_JAVA_HOME = r"C:\Program Files\Android\Android Studio\jbr"
 
 ROOT = Path(__file__).resolve().parent.parent
 APK = ROOT / "app/build/outputs/apk/release/app-release.apk"
+MAPPING = ROOT / "app/build/outputs/mapping/release/mapping.txt"
 RELEASES_DIR = ROOT.parent / "heavyduty-release"
 IN_WSL = shutil.which("cmd.exe") is not None and os.name != "nt"
 
@@ -173,6 +175,11 @@ def build_and_verify(version):
     if RELEASES_DIR.is_dir():
         shutil.copyfile(APK, RELEASES_DIR / f"HeavyDuty-{version}.apk")
         print(f"   copied to {RELEASES_DIR / f'HeavyDuty-{version}.apk'}")
+        # The release build's names are obfuscated: a crash report from this version can only be
+        # read back with its own mapping (retrace mapping-X.Y.Z.txt report.txt).
+        if MAPPING.exists():
+            shutil.copyfile(MAPPING, RELEASES_DIR / f"mapping-{version}.txt")
+            print(f"   mapping saved as {RELEASES_DIR / f'mapping-{version}.txt'}")
     return digest
 
 
