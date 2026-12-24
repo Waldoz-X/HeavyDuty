@@ -6,6 +6,9 @@ import com.example.heavyduty.core.domain.model.BackupFailure
 import com.example.heavyduty.core.domain.model.BackupFailureReason
 import com.example.heavyduty.core.domain.model.WorkoutSession
 import com.example.heavyduty.core.domain.model.WorkoutStatus
+import com.example.heavyduty.core.domain.usecase.EnableAutoBackupUseCase
+import com.example.heavyduty.core.domain.usecase.ObserveBackupAttentionUseCase
+import com.example.heavyduty.core.domain.usecase.RunAutoBackupUseCase
 import com.example.heavyduty.core.testing.FakeAutoBackupRepository
 import com.example.heavyduty.core.testing.FakeBackupFolder
 import com.example.heavyduty.core.testing.FakeBackupRepository
@@ -33,14 +36,14 @@ class AutoBackupNoticeTest {
     }
 
     private fun notice(finished: Int, act: AutoBackupNoticeViewModel.() -> Unit = {}): BackupAttention? {
-        val viewModel =
-            AutoBackupNoticeViewModel(
-                autoBackups,
-                FakeBackupFolder(),
-                FakeBackupRepository(),
-                FakeTrainingHistoryRepository(workouts(finished)),
-                clock
-            )
+        val folder = FakeBackupFolder()
+        val run = RunAutoBackupUseCase(FakeBackupRepository(), folder, autoBackups, clock)
+        val viewModel = AutoBackupNoticeViewModel(
+            autoBackups,
+            ObserveBackupAttentionUseCase(autoBackups, FakeTrainingHistoryRepository(workouts(finished)), clock),
+            EnableAutoBackupUseCase(folder, autoBackups, run),
+            run
+        )
         val screen = CoroutineScope(mainDispatcherRule.testDispatcher).launch { viewModel.notice.collect {} }
         viewModel.act()
         return viewModel.notice.value.also { screen.cancel() }

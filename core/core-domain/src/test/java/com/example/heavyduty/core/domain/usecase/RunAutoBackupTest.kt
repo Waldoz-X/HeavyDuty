@@ -1,5 +1,14 @@
-package com.example.heavyduty.core.domain.model
+package com.example.heavyduty.core.domain.usecase
 
+import com.example.heavyduty.core.domain.model.AutoBackupResult
+import com.example.heavyduty.core.domain.model.AutoBackupState
+import com.example.heavyduty.core.domain.model.BACKUPS_KEPT
+import com.example.heavyduty.core.domain.model.BackupFailure
+import com.example.heavyduty.core.domain.model.BackupFailureReason
+import com.example.heavyduty.core.domain.model.BackupFolderException
+import com.example.heavyduty.core.domain.model.Clock
+import com.example.heavyduty.core.domain.model.backupFileName
+import com.example.heavyduty.core.domain.model.isAutoBackupFile
 import com.example.heavyduty.core.domain.repository.AutoBackupRepository
 import com.example.heavyduty.core.domain.repository.BackupFolder
 import com.example.heavyduty.core.domain.repository.BackupImportResult
@@ -57,7 +66,7 @@ class RunAutoBackupTest {
     private val folder = Folder()
     private val state = State(AutoBackupState(folderUri = "content://tree/Respaldos"))
 
-    private fun run(force: Boolean = false) = runBlocking { runAutoBackup(backups, folder, state, clock, ZoneOffset.UTC, force) }
+    private fun run(force: Boolean = false) = runBlocking { RunAutoBackupUseCase(backups, folder, state, clock)(force, ZoneOffset.UTC) }
 
     @Test
     fun aDueCopyIsWrittenAndRemembered() {
@@ -114,8 +123,8 @@ class RunAutoBackupTest {
     fun twoRunsAtOnceMakeOneCopy() {
         runBlocking {
             listOf(
-                async(Dispatchers.Default) { runAutoBackup(backups, folder, state, clock, ZoneOffset.UTC, force = false) },
-                async(Dispatchers.Default) { runAutoBackup(backups, folder, state, clock, ZoneOffset.UTC, force = false) }
+                async(Dispatchers.Default) { RunAutoBackupUseCase(backups, folder, state, clock)(force = false, zone = ZoneOffset.UTC) },
+                async(Dispatchers.Default) { RunAutoBackupUseCase(backups, folder, state, clock)(force = false, zone = ZoneOffset.UTC) }
             ).awaitAll()
         }
 

@@ -24,6 +24,8 @@ dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
     // Coroutines for Flow in repository interfaces
     implementation(libs.kotlinx.coroutines.core)
+    // @Inject on the shared use cases (domain/usecase)
+    implementation(libs.javax.inject)
 
     // Testing
     testImplementation(libs.junit)

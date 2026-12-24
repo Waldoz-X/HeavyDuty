@@ -7,17 +7,12 @@ import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
-import com.example.heavyduty.core.domain.model.Clock
-import com.example.heavyduty.core.domain.model.runAutoBackup
-import com.example.heavyduty.core.domain.repository.AutoBackupRepository
-import com.example.heavyduty.core.domain.repository.BackupFolder
-import com.example.heavyduty.core.domain.repository.BackupRepository
+import com.example.heavyduty.core.domain.usecase.RunAutoBackupUseCase
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.EntryPointAccessors
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
-import java.time.ZoneId
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -33,7 +28,7 @@ class AutoBackupWorker(context: Context, params: WorkerParameters) : CoroutineWo
         val deps = EntryPointAccessors.fromApplication(applicationContext, AutoBackupDependencies::class.java)
         // A folder problem is remembered (and shown); success either way, so WorkManager doesn't
         // retry on its own — tomorrow's check does.
-        runAutoBackup(deps.backups(), deps.folder(), deps.autoBackups(), deps.clock(), ZoneId.systemDefault(), force = false)
+        deps.runAutoBackup()(force = false)
         return Result.success()
     }
 }
@@ -41,10 +36,7 @@ class AutoBackupWorker(context: Context, params: WorkerParameters) : CoroutineWo
 @EntryPoint
 @InstallIn(SingletonComponent::class)
 interface AutoBackupDependencies {
-    fun backups(): BackupRepository
-    fun folder(): BackupFolder
-    fun autoBackups(): AutoBackupRepository
-    fun clock(): Clock
+    fun runAutoBackup(): RunAutoBackupUseCase
 }
 
 /** Starts and stops the daily check; starting again keeps the existing schedule. */

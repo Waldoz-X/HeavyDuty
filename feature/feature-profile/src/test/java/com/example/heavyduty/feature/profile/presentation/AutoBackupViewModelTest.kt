@@ -3,6 +3,9 @@ package com.example.heavyduty.feature.profile.presentation
 import com.example.heavyduty.core.domain.model.AutoBackupState
 import com.example.heavyduty.core.domain.model.BackupFailureReason
 import com.example.heavyduty.core.domain.model.isAutoBackupFile
+import com.example.heavyduty.core.domain.usecase.DisableAutoBackupUseCase
+import com.example.heavyduty.core.domain.usecase.EnableAutoBackupUseCase
+import com.example.heavyduty.core.domain.usecase.RunAutoBackupUseCase
 import com.example.heavyduty.core.testing.FakeAutoBackupRepository
 import com.example.heavyduty.core.testing.FakeBackupFolder
 import com.example.heavyduty.core.testing.FakeBackupRepository
@@ -28,7 +31,15 @@ class AutoBackupViewModelTest {
     private val backups = FakeBackupRepository()
     private val clock = FakeClock(1_800_000_000_000)
 
-    private fun viewModel() = AutoBackupViewModel(autoBackups, folder, backups, clock)
+    private val run = RunAutoBackupUseCase(backups, folder, autoBackups, clock)
+
+    private fun viewModel() = AutoBackupViewModel(
+        autoBackups,
+        EnableAutoBackupUseCase(folder, autoBackups, run),
+        DisableAutoBackupUseCase(folder, autoBackups),
+        run,
+        clock
+    )
 
     private val chosen = "content://tree/Respaldos"
 

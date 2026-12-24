@@ -2,10 +2,8 @@ package com.example.heavyduty.feature.profile.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.heavyduty.core.domain.model.Clock
 import com.example.heavyduty.core.domain.model.UpdateCheck
-import com.example.heavyduty.core.domain.model.checkForUpdate
-import com.example.heavyduty.core.domain.repository.UpdateRepository
+import com.example.heavyduty.core.domain.usecase.CheckForUpdateUseCase
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,7 +13,7 @@ import kotlinx.coroutines.launch
 
 /** Profile's "Check for updates": asks right now, whatever the daily limit or a skipped version. */
 @HiltViewModel
-class UpdateCheckViewModel @Inject constructor(private val updates: UpdateRepository, private val clock: Clock) : ViewModel() {
+class UpdateCheckViewModel @Inject constructor(private val checkForUpdate: CheckForUpdateUseCase) : ViewModel() {
 
     private val _state = MutableStateFlow(UpdateCheckUiState())
     val state: StateFlow<UpdateCheckUiState> = _state.asStateFlow()
@@ -24,7 +22,7 @@ class UpdateCheckViewModel @Inject constructor(private val updates: UpdateReposi
         if (_state.value.isChecking) return
         _state.value = UpdateCheckUiState(isChecking = true)
         viewModelScope.launch {
-            _state.value = UpdateCheckUiState(result = checkForUpdate(updates, clock.nowMillis(), manual = true))
+            _state.value = UpdateCheckUiState(result = checkForUpdate(manual = true))
         }
     }
 }

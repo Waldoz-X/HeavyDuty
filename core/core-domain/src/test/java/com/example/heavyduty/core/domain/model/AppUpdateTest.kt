@@ -1,6 +1,7 @@
 package com.example.heavyduty.core.domain.model
 
 import com.example.heavyduty.core.domain.repository.UpdateRepository
+import com.example.heavyduty.core.domain.usecase.CheckForUpdateUseCase
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -86,8 +87,8 @@ class AppUpdateTest {
     fun `the daily check asks once and keeps the notice for the rest of the day`() = runBlocking {
         val releases = Releases(newer, installed)
 
-        assertEquals(UpdateCheck.Found(newer), checkForUpdate(releases, now, manual = false))
-        assertEquals(UpdateCheck.Found(newer), checkForUpdate(releases, now + 3_600_000, manual = false))
+        assertEquals(UpdateCheck.Found(newer), CheckForUpdateUseCase(releases, Clock { now })(manual = false))
+        assertEquals(UpdateCheck.Found(newer), CheckForUpdateUseCase(releases, Clock { now + 3_600_000 })(manual = false))
         assertEquals(1, releases.requests)
     }
 
@@ -95,17 +96,17 @@ class AppUpdateTest {
     fun `offline the automatic check says nothing, the manual one says it couldn't`() = runBlocking {
         val releases = Releases(latest = null, installed = installed)
 
-        assertEquals(UpdateCheck.Unavailable, checkForUpdate(releases, now, manual = false))
-        assertEquals(UpdateCheck.Unavailable, checkForUpdate(releases, now, manual = true))
+        assertEquals(UpdateCheck.Unavailable, CheckForUpdateUseCase(releases, Clock { now })(manual = false))
+        assertEquals(UpdateCheck.Unavailable, CheckForUpdateUseCase(releases, Clock { now })(manual = true))
     }
 
     @Test
     fun `the manual check ignores the daily limit and a skipped version`() = runBlocking {
         val releases = Releases(newer, installed, UpdateNoticeState(lastCheckAt = now, skippedVersion = newer.version))
 
-        assertEquals(UpdateCheck.UpToDate, checkForUpdate(releases, now, manual = false))
-        assertEquals(UpdateCheck.Found(newer), checkForUpdate(releases, now, manual = true))
+        assertEquals(UpdateCheck.UpToDate, CheckForUpdateUseCase(releases, Clock { now })(manual = false))
+        assertEquals(UpdateCheck.Found(newer), CheckForUpdateUseCase(releases, Clock { now })(manual = true))
         releases.latest = newer.copy(version = installed.version!!)
-        assertEquals(UpdateCheck.UpToDate, checkForUpdate(releases, now, manual = true))
+        assertEquals(UpdateCheck.UpToDate, CheckForUpdateUseCase(releases, Clock { now })(manual = true))
     }
 }
