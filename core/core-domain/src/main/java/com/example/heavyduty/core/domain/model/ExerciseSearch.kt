@@ -16,13 +16,19 @@ fun List<Exercise>.searchExercises(query: String): List<Exercise> {
     // (Spanish) name, which in English read as random, and puts accented letters after "z".
     val collator = Collator.getInstance().apply { strength = Collator.PRIMARY }
     if (terms.isEmpty()) return sortedWith(compareBy(collator) { it.displayName })
+    val muscles = impliedMuscles(query)
+    // "pecho" on its own asks for chest exercises, not for names that say "pecho": then the
+    // muscle and the classics decide, not where the word appears.
+    val onlyMuscles = muscles.isNotEmpty() && queryWords(query).all { musclesOf(it).isNotEmpty() }
     return mapNotNull { exercise ->
         val haystack = exercise.searchText()
         if (terms.all { alternatives -> alternatives.any { it in haystack } }) exercise to exercise.rank(terms) else null
     }.sortedWith(
         compareBy<Pair<Exercise, Int>>(
-            { it.second },
+            { if (onlyMuscles) 0 else it.second },
             { if (it.first.isNamedExactly(terms)) 0 else 1 },
+            { if (muscles.isEmpty() || it.first.muscleGroup in muscles) 0 else 1 },
+            { it.first.classicRank() },
             { if (it.first.startsWithFirstWord(terms)) 0 else 1 },
             { it.first.equipmentTier() },
             { it.first.displayName.length }
@@ -39,6 +45,8 @@ private fun Exercise.isNamedExactly(terms: List<Set<String>>): Boolean {
     val words = normalize(displayName).split(' ').filter { it.isNotBlank() && it !in STOPWORDS }
     return words.size == terms.size && words.zip(terms).all { (word, alternatives) -> word in alternatives }
 }
+
+internal fun queryWords(query: String): List<String> = normalize(query).split(' ').filter { it.isNotBlank() && it !in STOPWORDS }
 
 /** "Sentadilla con barra" before "Envión en sentadilla" when the search starts with "sentadilla". */
 private fun Exercise.startsWithFirstWord(terms: List<Set<String>>): Boolean {
@@ -99,7 +107,7 @@ private fun Exercise.rank(terms: List<Set<String>>): Int {
     }
 }
 
-private fun String.singular(): String = when {
+internal fun String.singular(): String = when {
     endsWith("es") && length - 2 >= MIN_SINGULAR_LENGTH -> dropLast(2)
     endsWith("s") && length - 1 >= MIN_SINGULAR_LENGTH -> dropLast(1)
     else -> this

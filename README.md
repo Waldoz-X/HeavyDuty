@@ -4,6 +4,8 @@ App de Android para registrar tus entrenamientos de fuerza: rutinas, series, des
 
 > **Versión beta.** Es una versión de prueba para amigos; puede tener errores.
 
+🇬🇧 [Read in English](README.en.md)
+
 ## Descargar
 
 **[⬇️ Descargar HeavyDuty.apk](https://github.com/Waldoz-X/HeavyDuty/releases/latest/download/HeavyDuty.apk)** — versión 0.2.5
@@ -13,13 +15,20 @@ El enlace siempre baja la versión más reciente. Todas las versiones y sus camb
 ### Cómo instalarla
 
 1. Abre el enlace de arriba **desde tu teléfono Android** (Android 7.0 o superior).
-2. Cuando termine la descarga, toca el archivo `HeavyDuty.apk`.
-3. Si Android avisa que no puede instalar apps de esa fuente, toca **Configuración** y activa **Permitir de esta fuente** (para Chrome o Archivos). Luego vuelve e instala.
-4. Si Play Protect muestra una advertencia, toca **Más detalles → Instalar de todas formas**. Pasa porque la app no viene de Play Store.
+2. Si Chrome dice **«Es posible que el archivo sea dañino»**, toca **Descargar de todos modos**: lo dice con cualquier APK que no venga de Play Store.
+3. Cuando termine la descarga, toca el archivo `HeavyDuty.apk`.
+4. Si Android avisa que no puede instalar apps de esa fuente, toca **Configuración** y activa **Permitir de esta fuente** (para Chrome o Archivos). Luego vuelve e instala.
+5. Si Play Protect muestra una advertencia, toca **Más detalles → Instalar de todas formas**. Pasa porque la app no viene de Play Store.
 
 ### Actualizar
 
 Descarga e instala el APK nuevo encima del anterior. No hace falta desinstalar, y tus datos se conservan. La app te avisa en Inicio cuando sale una versión nueva, y en **Perfil → Buscar actualización** puedes comprobarlo cuando quieras.
+
+**Actualizar sola, con Obtainium (opcional).** [Obtainium](https://github.com/ImranR98/Obtainium) es una app gratuita y de código abierto que vigila las versiones publicadas en GitHub y te ofrece instalarlas, sin pasar por el navegador ni sus advertencias:
+
+1. Instala Obtainium desde su [página de versiones](https://github.com/ImranR98/Obtainium/releases) (o desde F-Droid).
+2. En Obtainium toca **Añadir aplicación** y pega `https://github.com/Waldoz-X/HeavyDuty`.
+3. Listo: cuando salga una versión nueva, Obtainium te avisa y la instala encima, con tus datos intactos.
 
 ### Tus datos
 
