@@ -132,6 +132,8 @@ private fun DashboardContent(uiState: DashboardUiState, onEvent: (DashboardUiEve
 
         Spacer(modifier = Modifier.height(24.dp))
 
+        CrashNoticeCard(modifier = Modifier.fillMaxWidth())
+
         UpdateNoticeCard(modifier = Modifier.fillMaxWidth())
 
         AutoBackupNoticeCard(modifier = Modifier.fillMaxWidth())

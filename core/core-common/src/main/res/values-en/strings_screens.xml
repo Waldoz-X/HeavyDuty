@@ -235,4 +235,19 @@
     <string name="auto_backup_close">Close</string>
     <string name="auto_backup_overdue">The automatic backup hasn\'t run for %1$d days</string>
     <string name="auto_backup_overdue_hint">Your phone may be stopping the app in the background. Back up now; if it happens again, let HeavyDuty run in the background in the battery settings.</string>
+    <!-- Rest-end sound -->
+    <string name="timer_sound">Sound when it ends</string>
+    <string name="timer_sound_hint">Rings like an alarm, even with the phone on silent.</string>
+    <!-- Crash reports and comments -->
+    <string name="crash_notice_title">HeavyDuty closed unexpectedly</string>
+    <string name="crash_notice_text">You can send the report to whoever shared the app so they can fix it. It has the version, the phone model and the technical details of the error; not your workouts.</string>
+    <string name="crash_send">Send report</string>
+    <string name="crash_discard">Discard</string>
+    <string name="crash_subject">HeavyDuty error report</string>
+    <string name="share_with">Send with…</string>
+    <string name="feedback_title">Something not working, or an idea?</string>
+    <string name="feedback_hint">Send a comment to whoever shared the app. The version and your phone model are added to help.</string>
+    <string name="feedback_send">Send comment</string>
+    <string name="feedback_subject">Comment about HeavyDuty</string>
+    <string name="feedback_body">Tell us what happened or what you\'d like:\n\n\n—\n%1$s</string>
 </resources>

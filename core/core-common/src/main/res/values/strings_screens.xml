@@ -247,4 +247,19 @@
     <string name="auto_backup_close">Cerrar</string>
     <string name="auto_backup_overdue">La copia automática lleva %1$d días sin hacerse</string>
     <string name="auto_backup_overdue_hint">Tu teléfono puede estar deteniendo la app en segundo plano. Haz una copia ahora; si vuelve a pasar, permite que HeavyDuty funcione en segundo plano en los ajustes de batería.</string>
+    <!-- Rest-end sound -->
+    <string name="timer_sound">Sonido al terminar</string>
+    <string name="timer_sound_hint">Suena como una alarma, aunque el teléfono esté en silencio.</string>
+    <!-- Crash reports and comments -->
+    <string name="crash_notice_title">HeavyDuty se cerró inesperadamente</string>
+    <string name="crash_notice_text">Puedes enviarle el reporte a quien te compartió la app para que lo arregle. Lleva la versión, el modelo del teléfono y el detalle técnico del error; no lleva tus entrenamientos.</string>
+    <string name="crash_send">Enviar reporte</string>
+    <string name="crash_discard">Descartar</string>
+    <string name="crash_subject">Reporte de error de HeavyDuty</string>
+    <string name="share_with">Enviar con…</string>
+    <string name="feedback_title">¿Algo no funciona o tienes una idea?</string>
+    <string name="feedback_hint">Envía un comentario a quien te compartió la app. Se agregan la versión y el modelo de tu teléfono para ayudar.</string>
+    <string name="feedback_send">Enviar comentario</string>
+    <string name="feedback_subject">Comentario sobre HeavyDuty</string>
+    <string name="feedback_body">Cuéntanos qué pasó o qué te gustaría:\n\n\n—\n%1$s</string>
 </resources>

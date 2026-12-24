@@ -4,6 +4,7 @@ import android.app.Application
 import android.app.LocaleManager
 import android.os.Build
 import android.os.LocaleList
+import com.example.heavyduty.core.data.crash.CrashRecorder
 import com.example.heavyduty.core.domain.repository.AutoBackupRepository
 import com.example.heavyduty.core.domain.repository.TrainingReminderScheduler
 import com.example.heavyduty.core.domain.repository.UserPreferencesRepository
@@ -24,10 +25,14 @@ class HeavyDutyApp : Application() {
 
     @Inject lateinit var autoBackups: AutoBackupRepository
 
+    @Inject lateinit var crashRecorder: CrashRecorder
+
     private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     override fun onCreate() {
         super.onCreate()
+        // First, so a crash anywhere after this leaves a report the user can send.
+        crashRecorder.install()
         defaultToSpanish()
         // A force-stop or reinstall drops the alarm; opening the app sets it again.
         appScope.launch { reminderScheduler.schedule(userPreferences.trainingReminder.first()) }

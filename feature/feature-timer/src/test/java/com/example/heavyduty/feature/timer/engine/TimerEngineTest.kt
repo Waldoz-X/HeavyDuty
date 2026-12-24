@@ -8,6 +8,7 @@ import io.mockk.mockk
 import io.mockk.verify
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -40,8 +41,17 @@ class TimerEngineTest {
         device,
         notifications,
         TimerClock { testScheduler.currentTime + sleptMillis },
-        store
+        store,
+        sound
     )
+
+    /** "Sonido al terminar", on unless a test turns it off. */
+    private val sound = object : TimerSoundSetting {
+        override val enabled = MutableStateFlow(true)
+        override fun setEnabled(enabled: Boolean) {
+            this.enabled.value = enabled
+        }
+    }
 
     /** What survives the app being closed: the store, not the engine. */
     private val store = object : TimerStateStore {
@@ -118,6 +128,21 @@ class TimerEngineTest {
         assertEquals(listOf(TimerUiEffect.TimerFinished), effects)
         assertFalse(engine.state.value.isRunning)
         verify(exactly = 1) { device.vibrateFinished() }
+        verify(exactly = 1) { device.playFinishedSound() }
+    }
+
+    @Test
+    fun `with the sound off a rest ends with the buzz only`() = runTest {
+        sound.setEnabled(false)
+        val engine = engine()
+
+        engine.onEvent(TimerUiEvent.OnModeSelect(TimerMode.REST))
+        engine.onEvent(TimerUiEvent.OnDurationChange(2))
+        engine.onEvent(TimerUiEvent.OnStartPause)
+        advanceUntilIdle()
+
+        verify(exactly = 1) { device.vibrateFinished() }
+        verify(exactly = 0) { device.playFinishedSound() }
     }
 
     @Test
